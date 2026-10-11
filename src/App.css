@@ -1,0 +1,5 @@
+/* App-level layout and shared styles */
+.app {
+  position: relative;
+  min-height: 100vh;
+}

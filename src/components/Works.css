@@ -1,0 +1,281 @@
+/* ══════════════════════════════════════════════════════════
+   GLIMPSE OF MAGIC — Infinite Auto-Scroll Carousel
+   ══════════════════════════════════════════════════════════ */
+
+.works {
+  padding: 6rem 0 4rem;
+  background: var(--color-bg);
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+}
+
+/* ── Background orbs ─────────────────────────────────── */
+.works__orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(90px);
+  z-index: 0;
+  animation: worksOrbDrift 18s ease-in-out infinite;
+}
+
+.works__orb--1 {
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(201,169,110,0.10) 0%, transparent 70%);
+  top: -100px;
+  right: -100px;
+  animation-delay: 0s;
+}
+
+.works__orb--2 {
+  width: 380px;
+  height: 380px;
+  background: radial-gradient(circle, rgba(150,60,200,0.09) 0%, transparent 70%);
+  bottom: -60px;
+  left: -60px;
+  animation-delay: -8s;
+  animation-duration: 22s;
+}
+
+@keyframes worksOrbDrift {
+  0%,100% { transform: translate(0,0) scale(1); }
+  40%     { transform: translate(-25px, 20px) scale(1.07); }
+  70%     { transform: translate(20px, -15px) scale(0.96); }
+}
+
+/* ── Header ──────────────────────────────────────────── */
+.works__header {
+  text-align: center;
+  margin-bottom: 3rem;
+  position: relative;
+  z-index: 2;
+}
+
+.works__heading {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 300;
+  color: var(--color-text);
+  margin: 0.5rem 0 0;
+  letter-spacing: -0.01em;
+}
+
+.works__heading em {
+  color: var(--color-accent);
+  font-style: italic;
+}
+
+.works__subheading {
+  max-width: 500px;
+  margin: 1rem auto 0;
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.works__highlight {
+  color: var(--color-accent);
+  font-weight: 500;
+}
+
+/* ══════════════════════════════════════════════════════════
+   SCROLLING STRIP — full-bleed, overflows container
+   ══════════════════════════════════════════════════════════ */
+.works__strip {
+  position: relative;
+  z-index: 2;
+  /* Negative margin to break out of container */
+  margin-left: calc(-50vw + 50%);
+  margin-right: calc(-50vw + 50%);
+  width: 100vw;
+  padding: 1.5rem 0 2rem;
+  overflow: hidden;
+}
+
+/* ── Fade masks (left & right edges) ─────────────────── */
+.works__fade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 120px;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.works__fade--left {
+  left: 0;
+  background: linear-gradient(90deg, var(--color-bg) 0%, transparent 100%);
+}
+
+.works__fade--right {
+  right: 0;
+  background: linear-gradient(270deg, var(--color-bg) 0%, transparent 100%);
+}
+
+/* Track wrapper — clips the overflow */
+.works__track-wrap {
+  overflow: hidden;
+  padding: 1.5rem 0;  /* extra vertical space so cards can pop upward */
+}
+
+/* The scrolling row of cards */
+.works__track {
+  display: flex;
+  gap: 1.25rem;
+  width: max-content;
+  will-change: transform;
+  align-items: center;
+}
+
+/* ══════════════════════════════════════════════════════════
+   CARD WRAPPER
+   ══════════════════════════════════════════════════════════ */
+.gm-card-wrapper {
+  position: relative;
+  flex-shrink: 0;
+}
+
+/* Ambient glow behind each card */
+.gm-card__glow {
+  position: absolute;
+  inset: -25%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(201,169,110,0.28) 0%, transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  will-change: opacity, transform;
+}
+
+/* ══════════════════════════════════════════════════════════
+   CARD — same portrait ratio as Services cards
+   ══════════════════════════════════════════════════════════ */
+.gm-card {
+  position: relative;
+  /* Portrait 2:3 ratio, same vibe as service cards */
+  width: 240px;
+  height: 360px;
+  border-radius: 16px;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.18);
+  outline: 1px solid rgba(201,169,110,0.15);
+  will-change: transform;
+  z-index: 1;
+  transition: outline-color 0.4s ease;
+  background: #111;
+}
+
+.gm-card:hover {
+  outline-color: rgba(201,169,110,0.5);
+}
+
+/* ── Video (first frame = natural poster) ─────────────── */
+.gm-card__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  z-index: 1;
+  display: block;
+}
+
+/* ── Gradient overlay ────────────────────────────────── */
+.gm-card__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(
+    to top,
+    rgba(0,0,0,0.75) 0%,
+    rgba(0,0,0,0.15) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.gm-card:hover .gm-card__overlay {
+  opacity: 0.6;
+}
+
+/* ── Sheen sweep ─────────────────────────────────────── */
+.gm-card__sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: linear-gradient(
+    120deg,
+    transparent 30%,
+    rgba(255,255,255,0.07) 50%,
+    transparent 70%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.gm-card:hover .gm-card__sheen {
+  opacity: 1;
+  animation: gmSheenSweep 1.8s ease-in-out infinite;
+}
+
+@keyframes gmSheenSweep {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 300% 0; }
+}
+
+/* ══════════════════════════════════════════════════════════
+   PAUSE BADGE
+   ══════════════════════════════════════════════════════════ */
+.works__pause-badge {
+  position: absolute;
+  bottom: 1.25rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(12px);
+  background: rgba(0,0,0,0.65);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(201,169,110,0.3);
+  color: var(--color-accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.works__pause-badge.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ══════════════════════════════════════════════════════════
+   RESPONSIVE
+   ══════════════════════════════════════════════════════════ */
+@media (min-width: 768px) {
+  .gm-card {
+    width: 270px;
+    height: 405px;
+  }
+  .works {
+    padding: 8rem 0 5rem;
+  }
+  .works__fade {
+    width: 180px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .gm-card {
+    width: 280px;
+    height: 420px;
+  }
+}

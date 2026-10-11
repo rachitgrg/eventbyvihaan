@@ -1,0 +1,371 @@
+/* ══════════════════════════════════════════════════════════
+   SERVICES SECTION
+   Motion-Driven · Luxury Event · Gold/Dark palette
+   ══════════════════════════════════════════════════════════ */
+
+.services {
+  padding: 6rem 0 8rem;
+  background: var(--color-bg-alt);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* ── Background: floating soft orbs ────────────────────── */
+.services__orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(80px);
+  z-index: 0;
+  animation: orbDrift 14s ease-in-out infinite;
+}
+
+.services__orb--1 {
+  width: 480px;
+  height: 480px;
+  background: radial-gradient(circle, rgba(201,169,110,0.12) 0%, transparent 70%);
+  top: -80px;
+  left: -120px;
+  animation-delay: 0s;
+  animation-duration: 16s;
+}
+
+.services__orb--2 {
+  width: 360px;
+  height: 360px;
+  background: radial-gradient(circle, rgba(180,60,180,0.10) 0%, transparent 70%);
+  top: 30%;
+  right: -80px;
+  animation-delay: -5s;
+  animation-duration: 20s;
+}
+
+.services__orb--3 {
+  width: 320px;
+  height: 320px;
+  background: radial-gradient(circle, rgba(244,168,32,0.09) 0%, transparent 70%);
+  bottom: -60px;
+  left: 40%;
+  animation-delay: -9s;
+  animation-duration: 18s;
+}
+
+@keyframes orbDrift {
+  0%,100% { transform: translate(0, 0) scale(1); }
+  33%      { transform: translate(30px, -20px) scale(1.08); }
+  66%      { transform: translate(-20px, 25px) scale(0.95); }
+}
+
+/* ── Dot grid texture ───────────────────────────────────── */
+.services__bg-pattern {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.045;
+  background-image:
+    radial-gradient(circle, var(--color-accent) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+}
+
+/* ── Header ─────────────────────────────────────────────── */
+.services__header {
+  text-align: center;
+  margin-bottom: 3.5rem;
+  position: relative;
+  z-index: 2;
+}
+
+.services__heading {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 300;
+  color: var(--color-text);
+  margin: 0.5rem 0 0;
+  letter-spacing: -0.01em;
+}
+
+.services__heading em {
+  color: var(--color-accent);
+  font-style: italic;
+}
+
+.services__subheading {
+  max-width: 500px;
+  margin: 1rem auto 0;
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.services__subheading-highlight {
+  color: var(--color-accent);
+  font-weight: 500;
+}
+
+/* ══════════════════════════════════════════════════════════
+   GRID — strictly 3 columns, smaller cards, centred
+   ══════════════════════════════════════════════════════════ */
+.services__grid {
+  display: grid;
+  grid-template-columns: 1fr;          /* mobile */
+  gap: 1.25rem;
+  position: relative;
+  z-index: 2;
+  /* Centre the grid and cap its width so cards stay compact */
+  max-width: 880px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (min-width: 540px) {
+  .services__grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+    max-width: 580px;
+  }
+}
+
+/* Always exactly 3, tightly grouped in the centre */
+@media (min-width: 860px) {
+  .services__grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    max-width: 900px;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   CARD WRAPPER (holds the ambient glow separately)
+   ══════════════════════════════════════════════════════════ */
+.svc-card-wrapper {
+  position: relative;
+}
+
+/* Ambient spotlight glow — behind the card */
+.svc-card__glow {
+  position: absolute;
+  inset: -20%;
+  border-radius: 50%;
+  opacity: 0;
+  z-index: 0;
+  pointer-events: none;
+  transition: none; /* driven by GSAP */
+  will-change: opacity, transform;
+}
+
+/* ══════════════════════════════════════════════════════════
+   CARD
+   ══════════════════════════════════════════════════════════ */
+.svc-card {
+  position: relative;
+  /* Portrait ratio — taller than wide, but not huge */
+  aspect-ratio: 2 / 3;
+  max-height: 420px;          /* cap card height on big screens */
+  border-radius: 18px;
+  overflow: hidden;
+  cursor: pointer;
+  will-change: transform;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+  /* thin gold rim */
+  outline: 1px solid rgba(201, 169, 110, 0.18);
+  transition: outline-color 0.4s ease;
+  z-index: 1;
+}
+
+.svc-card.is-hovered {
+  outline-color: rgba(201, 169, 110, 0.55);
+}
+
+/* ── Thumbnail ───────────────────────────────────────────── */
+.svc-card__thumb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* CROP horizontal images to fill portrait frame */
+  object-fit: cover;
+  object-position: center center;
+  z-index: 1;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+  transform: scale(1);
+}
+
+.svc-card.is-hovered .svc-card__thumb {
+  opacity: 0;
+  transform: scale(1.04);
+}
+
+/* ── Video (horizontal, cropped to portrait) ──────────── */
+.svc-card__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* Key: object-fit cover crops wide video to fill portrait card */
+  object-fit: cover;
+  object-position: center center;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.svc-card.is-hovered .svc-card__video {
+  opacity: 1;
+}
+
+/* ── Gradient overlay (always present) ───────────────────── */
+.svc-card__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.90) 0%,
+    rgba(0, 0, 0, 0.35) 45%,
+    rgba(0, 0, 0, 0.05) 100%
+  );
+  pointer-events: none;
+}
+
+/* ── Sheen (diagonal light sweep on hover) ───────────────── */
+.svc-card__sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: linear-gradient(
+    115deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.06) 50%,
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+  animation: sheenSweep 2.5s ease-in-out infinite;
+  animation-play-state: paused;
+}
+
+.svc-card.is-hovered .svc-card__sheen {
+  opacity: 1;
+  animation-play-state: running;
+}
+
+@keyframes sheenSweep {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 300% 0; }
+}
+
+/* ── Corner gold accent ──────────────────────────────────── */
+.svc-card__corner-accent {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 28px;
+  height: 28px;
+  border-top: 2px solid rgba(201, 169, 110, 0.7);
+  border-right: 2px solid rgba(201, 169, 110, 0.7);
+  border-radius: 0 6px 0 0;
+  z-index: 5;
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.4s ease 0.1s, transform 0.4s ease 0.1s;
+}
+
+.svc-card.is-hovered .svc-card__corner-accent {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* ── Label (title area) ──────────────────────────────────── */
+.svc-card__label {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  padding: 1rem 1.25rem 1.25rem;
+  /* GSAP handles Y movement */
+  will-change: transform;
+}
+
+/* Subtitle (hidden until hover via GSAP) */
+.svc-card__subtitle {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  margin: 0 0 0.35rem;
+  opacity: 0;
+  transform: translateY(8px);
+  /* GSAP animates opacity & y */
+  will-change: opacity, transform;
+}
+
+/* Service title */
+.svc-card__title {
+  font-family: var(--font-heading);
+  font-size: clamp(1.15rem, 2.5vw, 1.5rem);
+  font-weight: 500;
+  color: #fff;
+  margin: 0 0 0.6rem;
+  letter-spacing: 0.01em;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.svc-card__emoji-inline {
+  font-size: 1.1em;
+  filter: drop-shadow(0 2px 8px rgba(0,0,0,0.4));
+  display: inline-block;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.svc-card.is-hovered .svc-card__emoji-inline {
+  transform: rotate(-8deg) scale(1.2);
+}
+
+/* Gold bar */
+.svc-card__bar {
+  width: 28px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--color-accent), rgba(201,169,110,0.3));
+  border-radius: 999px;
+  transition: width 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.svc-card.is-hovered .svc-card__bar {
+  width: 52px;
+}
+
+/* ══════════════════════════════════════════════════════════
+   RESPONSIVE TWEAKS
+   ══════════════════════════════════════════════════════════ */
+@media (min-width: 860px) {
+  .services {
+    padding: 8rem 0 10rem;
+  }
+  .svc-card {
+    max-height: 380px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .svc-card {
+    max-height: 400px;
+  }
+}
+
+/* Touch: tap to reveal */
+@media (hover: none) {
+  .svc-card__thumb { transition: opacity 0.4s ease; }
+  .svc-card.is-hovered .svc-card__thumb { opacity: 0; }
+  .svc-card__video  { transition: opacity 0.4s ease; }
+  .svc-card.is-hovered .svc-card__video  { opacity: 1; }
+  .svc-card__subtitle { opacity: 1; transform: translateY(0); }
+  .svc-card__corner-accent { opacity: 1; transform: scale(1); }
+}

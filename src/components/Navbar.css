@@ -1,0 +1,224 @@
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  padding: 1.2rem 0;
+  transition: all 0.4s var(--ease-smooth);
+}
+
+.navbar--scrolled {
+  background: var(--color-glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--color-border);
+  padding: 0.8rem 0;
+}
+
+.navbar__inner {
+  width: 90%;
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.navbar__brand {
+  font-family: var(--font-heading);
+  font-size: 1.4rem;
+  font-weight: 400;
+  color: #ffffff;
+  letter-spacing: 1px;
+  z-index: 1001;
+  transition: color var(--transition-fast);
+}
+
+.navbar--scrolled .navbar__brand {
+  color: var(--color-text);
+}
+
+.brand-accent {
+  color: var(--color-accent);
+}
+
+/* Hamburger & Controls */
+.navbar__controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  z-index: 1001;
+}
+
+.theme-toggle {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  color: #ffffff;
+  transition: all var(--transition-fast);
+}
+
+.navbar--scrolled .theme-toggle {
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+
+.theme-toggle:hover {
+  background: var(--color-accent);
+  color: var(--color-bg);
+  border-color: var(--color-accent);
+}
+
+.navbar__toggle {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px;
+  z-index: 1001;
+}
+
+.navbar__toggle span {
+  display: block;
+  width: 24px;
+  height: 1.5px;
+  background: #ffffff;
+  transition: all 0.4s var(--ease-smooth);
+  transform-origin: center;
+}
+
+.navbar--scrolled .navbar__toggle span {
+  background: var(--color-text);
+}
+
+.navbar__toggle.active span:nth-child(1) {
+  transform: rotate(45deg) translate(4px, 4px);
+}
+.navbar__toggle.active span:nth-child(2) {
+  opacity: 0;
+}
+.navbar__toggle.active span:nth-child(3) {
+  transform: rotate(-45deg) translate(4px, -4px);
+}
+
+/* Mobile Menu */
+.navbar__menu {
+  position: fixed;
+  inset: 0;
+  background: var(--color-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s var(--ease-smooth);
+  z-index: 1000;
+}
+
+.navbar__menu.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.navbar__link {
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  font-weight: 300;
+  color: var(--color-text);
+  position: relative;
+  transition: color var(--transition-fast);
+}
+
+.navbar__link::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background: var(--color-accent);
+  transition: width var(--transition-medium);
+}
+
+.navbar__link:hover {
+  color: var(--color-accent);
+}
+.navbar__link:hover::after {
+  width: 100%;
+}
+
+.navbar__cta {
+  display: inline-block;
+  padding: 0.8rem 2rem;
+  border: 1px solid var(--color-accent);
+  color: var(--color-accent);
+  font-size: 0.8rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  transition: all var(--transition-fast);
+  margin-top: 1rem;
+}
+
+.navbar__cta:hover {
+  background: var(--color-accent);
+  color: var(--color-bg);
+}
+
+/* Desktop */
+@media (min-width: 992px) {
+  .navbar__toggle {
+    display: none;
+  }
+
+  .navbar__menu {
+    position: static;
+    flex-direction: row;
+    background: transparent;
+    opacity: 1;
+    pointer-events: auto;
+    gap: 2.5rem;
+  }
+
+  .navbar__link {
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 400;
+    color: #ffffff;
+    transition: color var(--transition-fast);
+  }
+
+  .navbar--scrolled .navbar__link {
+    color: var(--color-text);
+  }
+
+  .navbar__link:hover, .navbar--scrolled .navbar__link:hover {
+    color: var(--color-accent);
+  }
+
+  .navbar__cta {
+    margin-top: 0;
+    padding: 0.6rem 1.5rem;
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.4);
+  }
+
+  .navbar--scrolled .navbar__cta {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .navbar__cta:hover, .navbar--scrolled .navbar__cta:hover {
+    background: var(--color-accent);
+    color: #ffffff;
+  }
+}

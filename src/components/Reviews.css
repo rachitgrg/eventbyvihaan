@@ -1,0 +1,132 @@
+.reviews {
+  padding: 6rem 0;
+  background: var(--color-bg-alt);
+  overflow: hidden;
+}
+
+.reviews__header {
+  text-align: center;
+  margin-bottom: 4rem;
+}
+
+.reviews__heading {
+  font-family: var(--font-heading);
+  font-size: 2.5rem;
+  font-weight: 300;
+  color: var(--color-text);
+}
+
+.reviews__heading em {
+  color: var(--color-accent);
+  font-style: italic;
+}
+
+.reviews__track {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+}
+
+.review-card {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 2.5rem 2rem;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.5s var(--ease-smooth), box-shadow 0.5s var(--ease-smooth);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.review-card:hover {
+  box-shadow: var(--shadow-glow);
+}
+
+.review-card__glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: background 0.3s ease;
+  z-index: 0;
+}
+
+.review-card__stars {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 1.2rem;
+  position: relative;
+  z-index: 1;
+}
+
+.star {
+  color: var(--color-accent);
+  font-size: 1rem;
+}
+
+.review-card__text {
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 300;
+  font-style: italic;
+  line-height: 1.7;
+  color: var(--color-text);
+  margin-bottom: 2rem;
+  position: relative;
+  z-index: 1;
+}
+
+.review-card__author {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  position: relative;
+  z-index: 1;
+}
+
+.review-card__avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--color-accent-dark), var(--color-accent));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  color: var(--color-bg);
+  flex-shrink: 0;
+}
+
+.review-card__name {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.review-card__event {
+  font-size: 0.8rem;
+  color: var(--color-accent);
+  letter-spacing: 0.5px;
+}
+
+/* Desktop */
+@media (min-width: 768px) {
+  .reviews {
+    padding: 8rem 0;
+  }
+  .reviews__heading {
+    font-size: 3.5rem;
+  }
+  .reviews__track {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1200px) {
+  .reviews__track {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2.5rem;
+  }
+}
