@@ -3,8 +3,8 @@ import gsap from 'gsap'
 import './Works.css'
 
 /* ─── All 6 Glimpse of Magic videos ───────────────────────
-   Use the video itself as poster by preloading first frame.
-   Filenames have spaces — encode them.                      */
+   Use extracted crisp JPEG thumbnails for instant rendering
+   and zero GPU decoder lag in the auto-scroll track.        */
 const RAW_VIDEOS = [
   'WhatsApp Video 2026-10-11 at 10.37.53 PM.mp4',
   'WhatsApp Video 2026-10-11 at 10.39.13 PM.mp4',
@@ -14,12 +14,17 @@ const RAW_VIDEOS = [
   'WhatsApp Video 2026-10-11 at 10.44.39 PM.mp4',
 ]
 
-const BASE = '/videos/Glimpse of Magic/'
+const BASE_VID = '/videos/Glimpse of Magic/'
+const BASE_IMG = '/photos/Glimpse of Magic/'
 
-const works = RAW_VIDEOS.map((name, i) => ({
-  id: i,
-  src: BASE + encodeURIComponent(name),
-}))
+const works = RAW_VIDEOS.map((name, i) => {
+  const imgName = name.replace('.mp4', '.jpg')
+  return {
+    id: i,
+    src: BASE_VID + encodeURIComponent(name),
+    poster: BASE_IMG + encodeURIComponent(imgName),
+  }
+})
 
 /* ─── Duplicate list for seamless infinite loop ─── */
 const LOOP = [...works, ...works, ...works]
@@ -29,8 +34,10 @@ function GlimpseCard({ item, onHoverStart, onHoverEnd }) {
   const cardRef   = useRef(null)
   const videoRef  = useRef(null)
   const glowRef   = useRef(null)
+  const [isHovered, setIsHovered] = useState(false)
 
   const enter = useCallback(() => {
+    setIsHovered(true)
     onHoverStart()
     gsap.to(cardRef.current, {
       scale: 1.08,
@@ -48,6 +55,7 @@ function GlimpseCard({ item, onHoverStart, onHoverEnd }) {
   }, [onHoverStart])
 
   const leave = useCallback(() => {
+    setIsHovered(false)
     onHoverEnd()
     gsap.to(cardRef.current, {
       scale: 1,
@@ -72,15 +80,24 @@ function GlimpseCard({ item, onHoverStart, onHoverEnd }) {
         onMouseEnter={enter}
         onMouseLeave={leave}
       >
-        {/* First-frame thumbnail via preload="metadata" */}
+        {/* Crisp static thumbnail: 0% GPU load while scrolling */}
+        <img
+          src={item.poster}
+          alt="Glimpse of Magic"
+          className="gm-card__thumb"
+          loading="lazy"
+          decoding="async"
+        />
+
+        {/* Video plays smoothly when hovered */}
         <video
           ref={videoRef}
-          className="gm-card__video"
+          className={`gm-card__video ${isHovered ? 'is-active' : ''}`}
           src={item.src}
           muted
           loop
           playsInline
-          preload="metadata"
+          preload="none"
         />
         {/* Gradient overlay */}
         <div className="gm-card__overlay" />

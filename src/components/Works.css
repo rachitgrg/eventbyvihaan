@@ -172,8 +172,8 @@
   outline-color: rgba(201,169,110,0.5);
 }
 
-/* ── Video (first frame = natural poster) ─────────────── */
-.gm-card__video {
+/* ── Thumbnail image (instant load, 0% GPU strain) ───── */
+.gm-card__thumb {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -182,6 +182,25 @@
   object-position: center center;
   z-index: 1;
   display: block;
+}
+
+/* ── Video (fades in smoothly when hovered) ─────────── */
+.gm-card__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  z-index: 2;
+  display: block;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.gm-card__video.is-active {
+  opacity: 1;
 }
 
 /* ── Gradient overlay ────────────────────────────────── */

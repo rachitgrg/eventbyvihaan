@@ -18,23 +18,6 @@
   object-fit: cover;
 }
 
-/* Mobile-first: show mobile video by default */
-.hero__video--desktop {
-  display: none;
-}
-.hero__video--mobile {
-  display: block;
-}
-
-@media (min-width: 768px) {
-  .hero__video--desktop {
-    display: block;
-  }
-  .hero__video--mobile {
-    display: none;
-  }
-}
-
 /* Overlay: rich cinematic gradient */
 .hero__overlay {
   position: absolute;

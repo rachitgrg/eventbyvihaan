@@ -3,19 +3,13 @@ import gsap from 'gsap'
 import './Hero.css'
 
 export default function Hero() {
-  const videoDesktopRef = useRef(null)
-  const videoMobileRef = useRef(null)
+  const videoRef = useRef(null)
   const [videoLoaded, setVideoLoaded] = useState(false)
 
   useEffect(() => {
-    // Ensure videos play
-    const playVideo = (ref) => {
-      if (ref.current) {
-        ref.current.play().catch(() => {})
-      }
+    if (videoRef.current) {
+      videoRef.current.play().catch(() => {})
     }
-    playVideo(videoDesktopRef)
-    playVideo(videoMobileRef)
 
     // GSAP Animation
     const ctx = gsap.context(() => {
@@ -34,34 +28,16 @@ export default function Hero() {
 
   return (
     <section className="hero" id="home">
-      {/* Desktop Video (16:9 landscape) */}
+      {/* Single responsive background video with object-fit: cover */}
       <video
-        ref={videoDesktopRef}
-        className="hero__video hero__video--desktop"
+        ref={videoRef}
+        className="hero__video"
         autoPlay
         loop
         muted
         playsInline
         preload="auto"
         onCanPlayThrough={() => setVideoLoaded(true)}
-        poster="https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=1920&q=80"
-      >
-        <source
-          src="/videos/Hero Section/ambani-video.mp4"
-          type="video/mp4"
-        />
-      </video>
-
-      {/* Mobile Video (separate lighter video for performance) */}
-      <video
-        ref={videoMobileRef}
-        className="hero__video hero__video--mobile"
-        autoPlay
-        loop
-        muted
-        playsInline
-        preload="auto"
-        poster="https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=800&q=60"
       >
         <source
           src="/videos/Hero Section/ambani-video.mp4"
