@@ -26,3 +26,6 @@ dist-ssr
 .netlify
 
 .vercel
+
+# Original full-size media (optimized copies live in public/media)
+media-src/

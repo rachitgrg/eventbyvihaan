@@ -1,0 +1,114 @@
+{
+  "about": {
+    "width": 1920,
+    "height": 1080,
+    "widths": [
+      400,
+      800,
+      1200
+    ]
+  },
+  "gallery/baraat-night": {
+    "width": 720,
+    "height": 1280,
+    "widths": [
+      400,
+      720
+    ]
+  },
+  "gallery/chandelier-walkway": {
+    "width": 368,
+    "height": 480,
+    "widths": [
+      368
+    ]
+  },
+  "gallery/confetti-ceremony": {
+    "width": 720,
+    "height": 1280,
+    "widths": [
+      400,
+      720
+    ]
+  },
+  "gallery/floral-tablescape": {
+    "width": 368,
+    "height": 480,
+    "widths": [
+      368
+    ]
+  },
+  "gallery/peacock-gate": {
+    "width": 368,
+    "height": 480,
+    "widths": [
+      368
+    ]
+  },
+  "gallery/rose-aisle": {
+    "width": 368,
+    "height": 480,
+    "widths": [
+      368
+    ]
+  },
+  "hero": {
+    "width": 1920,
+    "height": 1080,
+    "widths": [
+      400,
+      800,
+      1200
+    ]
+  },
+  "services/baraat": {
+    "width": 610,
+    "height": 1078,
+    "widths": [
+      400,
+      610
+    ]
+  },
+  "services/entry": {
+    "width": 590,
+    "height": 1078,
+    "widths": [
+      400,
+      590
+    ]
+  },
+  "services/fireworks": {
+    "width": 605,
+    "height": 1010,
+    "widths": [
+      400,
+      605
+    ]
+  },
+  "services/haldi": {
+    "width": 790,
+    "height": 1078,
+    "widths": [
+      400,
+      790
+    ]
+  },
+  "services/jaimala": {
+    "width": 820,
+    "height": 1000,
+    "widths": [
+      400,
+      800,
+      820
+    ]
+  },
+  "services/sangeet": {
+    "width": 996,
+    "height": 1078,
+    "widths": [
+      400,
+      800,
+      996
+    ]
+  }
+}

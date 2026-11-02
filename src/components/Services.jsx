@@ -24,7 +24,8 @@ export default function Services() {
               <MediaCard
                 className="services__card"
                 video={service.video}
-                poster={service.poster}
+                image={service.image}
+                sizes="(min-width: 960px) 310px, (min-width: 640px) 31vw, 47vw"
                 alt={service.alt}
                 label={service.title}
               >

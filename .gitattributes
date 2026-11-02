@@ -1,0 +1,20 @@
+# Normalise line endings (stops the CRLF warnings on Windows)
+* text=auto eol=lf
+
+# Binary media: never diff or merge as text
+*.mp4  binary
+*.webm binary
+*.mov  binary
+*.avif binary
+*.webp binary
+*.jpg  binary
+*.jpeg binary
+*.png  binary
+*.woff2 binary
+*.ico  binary
+
+# Optional: store videos in Git LFS instead of normal git objects.
+# See docs/MEDIA.md before enabling — Vercel needs LFS turned on in project
+# settings, and LFS bandwidth on GitHub is metered. To enable, run
+# `git lfs install` and replace the `*.mp4 binary` line above with:
+#   *.mp4 filter=lfs diff=lfs merge=lfs -text

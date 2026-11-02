@@ -1,30 +1,32 @@
 import { useSyncExternalStore } from 'react'
 import { site } from '../content'
+import { posterUrl } from '../lib/media'
+import Picture from './Picture'
 import './Hero.css'
 
-const HERO_VIDEO = '/videos/Hero Section/ambani-video.mp4'
-
-// The video is a progressive enhancement: skipped for reduced motion or Save-Data.
-function shouldPlayVideo() {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
+// The poster image is the LCP element; the video is a progressive enhancement
+// skipped for reduced motion, Save-Data or 2G connections.
+function heroVideo() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null
   const conn = navigator.connection
-  if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ''))) return false
-  return true
+  if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ''))) return null
+  return window.matchMedia('(min-width: 768px)').matches ? '/media/video/hero-1080.mp4' : '/media/video/hero-720.mp4'
 }
 
 const noSubscribe = () => () => {}
 
 export default function Hero() {
-  // false on the server and during hydration, then the real client answer.
-  const playVideo = useSyncExternalStore(noSubscribe, shouldPlayVideo, () => false)
-  const videoSrc = playVideo ? encodeURI(HERO_VIDEO) : null
+  // null on the server and during hydration, then the real client answer.
+  const videoSrc = useSyncExternalStore(noSubscribe, heroVideo, () => null)
 
   return (
     <section className="hero" id="top" aria-labelledby="hero-title">
+      <Picture name="hero" alt="" className="hero__poster" sizes="100vw" priority />
       {videoSrc && (
         <video
           className="hero__video"
           src={videoSrc}
+          poster={posterUrl('hero')}
           autoPlay
           loop
           muted

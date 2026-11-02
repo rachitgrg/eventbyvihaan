@@ -11,7 +11,8 @@ function Group({ clone = false }) {
           <MediaCard
             className="works__card"
             video={item.video}
-            poster={item.poster}
+            image={item.image}
+            sizes="(min-width: 768px) 270px, 68vw"
             alt={clone ? '' : item.alt}
             label={item.alt}
             focusable={!clone}

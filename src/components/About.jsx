@@ -1,4 +1,5 @@
 import { site } from '../content'
+import Picture from './Picture'
 import './About.css'
 
 export default function About() {
@@ -7,14 +8,12 @@ export default function About() {
       <div className="container about__grid">
         <div className="about__media" data-reveal>
           <div className="about__image-wrapper">
-            <img
-              src="https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=70&w=900"
-              alt="Banquet hall dressed with chandeliers, white florals and candlelit tables"
+            {/* TODO: placeholder still from the haldi clip — swap media-src/img/about.jpg for a portrait team/décor photo */}
+            <Picture
+              name="about"
+              alt="Guests laughing and applying haldi in front of a marigold garland backdrop"
               className="about__image"
-              width="900"
-              height="1100"
-              loading="lazy"
-              decoding="async"
+              sizes="(min-width: 992px) 40vw, 92vw"
             />
           </div>
           <dl className="about__stats">
