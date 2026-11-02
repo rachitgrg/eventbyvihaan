@@ -10,6 +10,10 @@
   border-bottom: 1px solid var(--color-border);
 }
 
+.footer__cta .ornament {
+  margin: -0.75rem auto 2rem;
+}
+
 .footer__cta-title {
   font-family: var(--font-heading);
   font-size: var(--step-3);
@@ -18,9 +22,6 @@
   margin-bottom: 2rem;
 }
 
-.footer__cta-title em {
-  color: var(--color-accent-text);
-}
 
 .footer__cta-btn {
   color: var(--color-accent-text);
@@ -90,12 +91,26 @@
   transition: color var(--transition-fast), border-color var(--transition-fast);
 }
 
+.footer__legal {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.footer__legal a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .footer__bottom {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.5rem 1.5rem;
-  padding-block: 1.75rem;
+  align-items: center;
+  padding-block: 1rem;
   border-top: 1px solid var(--color-border);
   font-size: var(--step--1);
   color: var(--color-text-dim);

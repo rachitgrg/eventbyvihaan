@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { site } from '../content'
 import { posterUrl } from '../lib/media'
+import Ornament from './Ornament'
 import Picture from './Picture'
 import './Hero.css'
 
@@ -37,15 +38,22 @@ export default function Hero() {
       )}
       <div className="hero__overlay" aria-hidden="true" />
       <div className="hero__frame" aria-hidden="true" />
+      <div className="petals" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+        <span />
+        <span />
+      </div>
 
       <div className="hero__content">
         <p className="hero__label">{site.brand.name}</p>
         <h1 className="hero__title" id="hero-title">
           <span className="hero__line">Crafting</span>
-          <span className="hero__line hero__line--italic">Unforgettable</span>
+          <span className="hero__line hero__line--italic foil">Unforgettable</span>
           <span className="hero__line">Weddings</span>
         </h1>
-        <div className="hero__divider" aria-hidden="true" />
+        <Ornament className="hero__ornament" />
         <p className="hero__subtitle">Luxury wedding planning &amp; décor · {site.address.locality} &amp; across India</p>
         <div className="hero__actions">
           <a href="#contact" className="btn btn--primary">

@@ -1,35 +1,72 @@
 import { useState } from 'react'
 import { site, whatsappLink } from '../content'
+import formOptions from '../content/form.json'
 import { MailIcon, PhoneIcon, PinIcon } from './Icons'
 import './Contact.css'
 
-const EVENT_TYPES = ['Wedding', 'Engagement', 'Sangeet / Mehendi', 'Anniversary', 'Corporate event', 'Other']
+const EMPTY = {
+  name: '',
+  phone: '',
+  email: '',
+  eventType: '',
+  eventDate: '',
+  city: '',
+  guests: '',
+  budget: '',
+  message: '',
+  consent: false,
+}
 
-const EMPTY = { name: '', phone: '', email: '', eventType: '', message: '' }
+function Field({ id, label, children, raised = false }) {
+  return (
+    <div className={`form-group ${raised ? 'form-group--raised' : ''}`}>
+      {children}
+      <label htmlFor={id}>{label}</label>
+    </div>
+  )
+}
+
+function Select({ id, name, value, onChange, options, required = false }) {
+  return (
+    <select id={id} name={name} value={value} onChange={onChange} required={required}>
+      <option value="">{required ? 'Select…' : 'Select (optional)'}</option>
+      {options.map((o) => (
+        <option key={o} value={o}>
+          {o}
+        </option>
+      ))}
+    </select>
+  )
+}
 
 export default function Contact() {
   const [form, setForm] = useState(EMPTY)
 
-  const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
+  const onChange = (e) => {
+    const { name, type, checked, value } = e.target
+    setForm({ ...form, [name]: type === 'checkbox' ? checked : value })
+  }
 
   // Until the lead API exists, hand the enquiry to WhatsApp so it actually reaches the team.
   const onSubmit = (e) => {
     e.preventDefault()
-    const text = [
-      `New enquiry from the website`,
+    const lines = [
+      'New enquiry from the website',
       `Name: ${form.name}`,
       `Phone: ${form.phone}`,
       `Email: ${form.email}`,
       `Event: ${form.eventType}`,
+      form.eventDate && `Date: ${form.eventDate}`,
+      form.city && `City: ${form.city}`,
+      form.guests && `Guests: ${form.guests}`,
+      form.budget && `Budget: ${form.budget}`,
       form.message && `Message: ${form.message}`,
     ]
-      .filter(Boolean)
-      .join('\n')
-    window.open(whatsappLink(text), '_blank', 'noopener')
+    window.open(whatsappLink(lines.filter(Boolean).join('\n')), '_blank', 'noopener')
   }
 
   return (
-    <section className="section contact" id="contact" aria-labelledby="contact-title">
+    <section className="section contact on-dark" id="contact" aria-labelledby="contact-title">
       <div className="container contact__inner">
         <div className="contact__info" data-reveal>
           <p className="section-label">Get In Touch</p>
@@ -37,8 +74,8 @@ export default function Contact() {
             Let&rsquo;s Create <em>Together</em>
           </h2>
           <p className="contact__desc">
-            Ready to turn your vision into an extraordinary celebration? Tell us a little about it and we&rsquo;ll get
-            back to you within a day.
+            Tell us a little about your celebration and we&rsquo;ll get back to you within a day with ideas and a
+            tailored quote.
           </p>
 
           <ul className="contact__details">
@@ -47,7 +84,7 @@ export default function Contact() {
                 <PhoneIcon />
               </span>
               <span>
-                <span className="contact__detail-label">Call us</span>
+                <span className="contact__detail-label">Call or WhatsApp</span>
                 {site.contact.phones.map((p) => (
                   <a key={p.tel} href={`tel:${p.tel}`}>
                     {p.display}
@@ -69,7 +106,7 @@ export default function Contact() {
                 <PinIcon />
               </span>
               <span>
-                <span className="contact__detail-label">Location</span>
+                <span className="contact__detail-label">Based in</span>
                 <span>{site.address.display}</span>
               </span>
             </li>
@@ -79,44 +116,57 @@ export default function Contact() {
         <div className="contact__form-wrapper" data-reveal style={{ '--i': 1 }}>
           <form className="contact__form" onSubmit={onSubmit}>
             <div className="form-row">
-              <div className="form-group">
+              <Field id="contact-name" label="Your name *">
                 <input type="text" name="name" id="contact-name" required maxLength={100} autoComplete="name" placeholder=" " value={form.name} onChange={onChange} />
-                <label htmlFor="contact-name">Your name</label>
-              </div>
-              <div className="form-group">
+              </Field>
+              <Field id="contact-phone" label="Phone number *">
                 <input type="tel" name="phone" id="contact-phone" required maxLength={20} autoComplete="tel" inputMode="tel" placeholder=" " value={form.phone} onChange={onChange} />
-                <label htmlFor="contact-phone">Phone number</label>
-              </div>
+              </Field>
             </div>
 
             <div className="form-row">
-              <div className="form-group">
+              <Field id="contact-email" label="Email address *">
                 <input type="email" name="email" id="contact-email" required maxLength={254} autoComplete="email" placeholder=" " value={form.email} onChange={onChange} />
-                <label htmlFor="contact-email">Email address</label>
-              </div>
-              <div className="form-group form-group--select">
-                <label htmlFor="contact-event">Event type</label>
-                <select name="eventType" id="contact-event" required value={form.eventType} onChange={onChange}>
-                  <option value="" disabled>
-                    Select…
-                  </option>
-                  {EVENT_TYPES.map((t) => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              </Field>
+              <Field id="contact-event" label="Event type *" raised>
+                <Select id="contact-event" name="eventType" value={form.eventType} onChange={onChange} options={formOptions.eventTypes} required />
+              </Field>
             </div>
 
-            <div className="form-group">
-              <textarea name="message" id="contact-message" rows="4" maxLength={2000} placeholder=" " value={form.message} onChange={onChange} />
-              <label htmlFor="contact-message">Tell us about your dream event</label>
+            <div className="form-row">
+              <Field id="contact-date" label="Event date" raised>
+                <input type="date" name="eventDate" id="contact-date" value={form.eventDate} onChange={onChange} />
+              </Field>
+              <Field id="contact-city" label="City / venue">
+                <input type="text" name="city" id="contact-city" maxLength={80} autoComplete="address-level2" placeholder=" " value={form.city} onChange={onChange} />
+              </Field>
             </div>
+
+            <div className="form-row">
+              <Field id="contact-guests" label="Guests" raised>
+                <Select id="contact-guests" name="guests" value={form.guests} onChange={onChange} options={formOptions.guestRanges} />
+              </Field>
+              <Field id="contact-budget" label="Budget" raised>
+                <Select id="contact-budget" name="budget" value={form.budget} onChange={onChange} options={formOptions.budgetRanges} />
+              </Field>
+            </div>
+
+            <Field id="contact-message" label="Tell us about your dream event">
+              <textarea name="message" id="contact-message" rows="3" maxLength={2000} placeholder=" " value={form.message} onChange={onChange} />
+            </Field>
+
+            <label className="form-consent">
+              <input type="checkbox" name="consent" required checked={form.consent} onChange={onChange} />
+              <span>
+                I agree that {site.brand.name} may use these details to respond to my enquiry, as described in the{' '}
+                <a href="/privacy">Privacy Policy</a>. *
+              </span>
+            </label>
 
             <button type="submit" className="btn btn--primary contact__submit">
               Send Enquiry on WhatsApp
             </button>
+            <p className="form-note">* required</p>
           </form>
         </div>
       </div>

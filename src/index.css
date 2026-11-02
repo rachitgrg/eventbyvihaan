@@ -265,6 +265,90 @@ h4 {
   color: var(--color-text-muted);
 }
 
+/* ---- Ornament & gold foil ---- */
+.ornament {
+  display: block;
+  width: min(200px, 60%);
+  height: auto;
+  margin: 1.25rem auto 0;
+  color: var(--color-accent);
+}
+
+/* Gold-foil text. Darker foil on light backgrounds so large headings stay legible. */
+:root {
+  --foil: linear-gradient(100deg, #6b4f19 0%, #a07c38 28%, #b8964f 46%, #8a6a2f 64%, #5e4516 100%);
+  --foil-on-dark: linear-gradient(100deg, #b8924d 0%, #e9d29b 30%, #fff1c9 48%, #d4b26c 66%, #a8853f 100%);
+}
+
+:root[data-theme='dark'] {
+  --foil: var(--foil-on-dark);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --foil: var(--foil-on-dark);
+  }
+}
+
+.section-title em,
+.foil {
+  background: var(--foil);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  /* Italic glyphs overhang their box; padding stops the gradient clipping them */
+  padding-inline: 0.06em;
+}
+
+.on-dark .section-title em,
+.on-dark .foil {
+  background-image: var(--foil-on-dark);
+}
+
+/* ---- Marigold petals (CSS only) ----
+   Static on phones/touch; a slow drift only on desktop pointers with motion allowed. */
+.petals {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.petals span {
+  position: absolute;
+  width: 12px;
+  height: 18px;
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  background: radial-gradient(circle at 50% 30%, #ffd166, #f4a01c 60%, #d9730d);
+  opacity: 0.5;
+  transform: rotate(var(--r, 20deg));
+}
+
+.petals span:nth-child(1) { top: 14%; left: 6%; --r: -25deg; }
+.petals span:nth-child(2) { top: 22%; right: 8%; --r: 40deg; width: 9px; height: 14px; }
+.petals span:nth-child(3) { top: 68%; left: 10%; --r: 110deg; width: 8px; height: 12px; opacity: 0.35; }
+.petals span:nth-child(4) { top: 78%; right: 12%; --r: -70deg; }
+.petals span:nth-child(5) { top: 40%; right: 4%; --r: 10deg; width: 7px; height: 11px; opacity: 0.35; }
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .petals span {
+    top: -5% !important;
+    animation: petal-fall var(--d, 22s) linear var(--delay, 0s) infinite;
+  }
+  .petals span:nth-child(1) { --d: 24s; --delay: -3s; }
+  .petals span:nth-child(2) { --d: 30s; --delay: -14s; }
+  .petals span:nth-child(3) { --d: 27s; --delay: -8s; }
+  .petals span:nth-child(4) { --d: 33s; --delay: -20s; }
+  .petals span:nth-child(5) { --d: 21s; --delay: -11s; }
+}
+
+@keyframes petal-fall {
+  to {
+    transform: translate3d(60px, 110vh, 0) rotate(calc(var(--r) + 420deg));
+  }
+}
+
 /* Device-appropriate hint copy */
 .hint-hover {
   display: none;

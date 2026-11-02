@@ -1,4 +1,5 @@
 import { services } from '../content'
+import Ornament from './Ornament'
 import MediaCard from './MediaCard'
 import './Services.css'
 
@@ -11,6 +12,7 @@ export default function Services() {
           <h2 className="section-title" id="services-title">
             Our <em>Services</em>
           </h2>
+          <Ornament />
           <p className="section-intro">
             Every detail considered, every moment perfected.{' '}
             <span className="hint-hover">Hover over a card to see it come alive.</span>

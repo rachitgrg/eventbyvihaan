@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import Ornament from './Ornament'
 import { gallery } from '../content'
 import MediaCard from './MediaCard'
 import './Works.css'
@@ -42,6 +43,7 @@ export default function Works() {
           <h2 className="section-title" id="works-title">
             A Glimpse of <em>Magic</em>
           </h2>
+          <Ornament />
           <p className="section-intro">
             Real moments, real emotions.{' '}
             <span className="hint-hover">Hover over any moment to relive it.</span>

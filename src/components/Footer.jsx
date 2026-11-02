@@ -1,4 +1,5 @@
 import { services, site } from '../content'
+import Ornament from './Ornament'
 import { FacebookIcon, InstagramIcon, YoutubeIcon } from './Icons'
 import './Footer.css'
 
@@ -16,8 +17,9 @@ export default function Footer() {
       <div className="container">
         <div className="footer__cta" data-reveal>
           <h2 className="footer__cta-title">
-            Ready to Create Something <em>Extraordinary</em>?
+            Ready to Create Something <em className="foil">Extraordinary</em>?
           </h2>
+          <Ornament />
           <a href="#contact" className="btn btn--outline footer__cta-btn">
             Start Your Journey
           </a>
@@ -71,6 +73,10 @@ export default function Footer() {
         <div className="footer__bottom">
           <p>
             &copy; {YEAR} {site.brand.name}. All rights reserved.
+          </p>
+          <p className="footer__legal">
+            <a href="/privacy">Privacy Policy</a>
+            <a href="/terms">Terms of Use</a>
           </p>
         </div>
       </div>

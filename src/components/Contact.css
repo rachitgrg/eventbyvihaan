@@ -20,9 +20,6 @@
   color: #fff;
 }
 
-.contact__title em {
-  color: var(--color-accent-light);
-}
 
 .contact__desc {
   color: rgba(255, 255, 255, 0.82);
@@ -82,7 +79,7 @@
 .form-row {
   display: grid;
   gap: 1.5rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.75rem;
 }
 
 .form-group {
@@ -130,7 +127,7 @@
 .form-group input:not(:placeholder-shown) ~ label,
 .form-group textarea:focus ~ label,
 .form-group textarea:not(:placeholder-shown) ~ label,
-.form-group--select label {
+.form-group--raised label {
   top: -0.6rem;
   font-size: var(--step--2);
   color: #82652a;
@@ -140,7 +137,61 @@
 
 .form-group textarea {
   resize: vertical;
-  min-height: 96px;
+  min-height: 88px;
+}
+
+
+.form-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  font-size: var(--step--1);
+  line-height: 1.5;
+  color: #44403c;
+  cursor: pointer;
+}
+
+.form-consent input {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  accent-color: var(--color-accent-dark);
+}
+
+.form-consent a {
+  color: #82652a;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.form-note {
+  margin-top: 0.75rem;
+  font-size: var(--step--2);
+  color: #57534e;
+  text-align: center;
+}
+
+.form-status {
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--step--1);
+}
+
+.form-status--success {
+  background: #e7f4ec;
+  color: #14532d;
+}
+
+.form-status--error {
+  background: #fdecea;
+  color: #8a1c12;
+}
+
+.form-status a {
+  text-decoration: underline;
 }
 
 .contact__submit {

@@ -1,4 +1,5 @@
 import { reviews } from '../content'
+import Ornament from './Ornament'
 import './Reviews.css'
 
 export default function Reviews() {
@@ -12,6 +13,7 @@ export default function Reviews() {
           <h2 className="section-title" id="reviews-title">
             Words of <em>Love</em>
           </h2>
+          <Ornament />
         </header>
 
         <ul className="reviews__grid">

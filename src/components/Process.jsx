@@ -1,4 +1,5 @@
 import { process } from '../content'
+import Ornament from './Ornament'
 import './Process.css'
 
 export default function Process() {
@@ -10,6 +11,7 @@ export default function Process() {
           <h2 className="section-title" id="process-title">
             From First Call to <em>Vidaai</em>
           </h2>
+          <Ornament />
         </header>
 
         <ol className="process__steps">

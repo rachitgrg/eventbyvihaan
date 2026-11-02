@@ -9,7 +9,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const DIST = join(ROOT, 'dist')
 const SSR_DIR = join(ROOT, 'dist-ssr')
 
-const { render, site } = await import(pathToFileURL(join(SSR_DIR, 'entry-server.js')).href)
+const { render, renderPage, site } = await import(pathToFileURL(join(SSR_DIR, 'entry-server.js')).href)
 
 const origin = site.url.replace(/\/+$/, '')
 const abs = (path) => origin + path
@@ -64,8 +64,26 @@ if (!html.includes('<!--app-html-->')) throw new Error('prerender: <!--app-html-
 html = html.replace('<!--app-html-->', render()).replace('<!--seo-head-->', seoHead)
 await writeFile(indexPath, html)
 
-// 2. Crawl files
-const pages = ['/']
+// 2. Static pages: rendered HTML + CSS only (the module script is dropped)
+const STATIC_PAGES = [
+  { key: 'privacy', file: 'privacy/index.html', path: '/privacy', index: true },
+  { key: 'terms', file: 'terms/index.html', path: '/terms', index: true },
+  { key: '404', file: '404.html', path: null, index: false },
+]
+for (const page of STATIC_PAGES) {
+  const file = join(DIST, page.file)
+  let pageHtml = await readFile(file, 'utf8')
+  const head = page.path ? `<link rel="canonical" href="${attr(abs(page.path))}" />` : ''
+  pageHtml = pageHtml
+    .replace('<!--app-html-->', renderPage(page.key))
+    .replace('<!--seo-head-->', head)
+    .replace(/<script type="module"[^>]*><\/script>\s*/g, '')
+    .replace(/<link rel="modulepreload"[^>]*>\s*/g, '')
+  await writeFile(file, pageHtml)
+}
+
+// 3. Crawl files
+const pages = ['/', ...STATIC_PAGES.filter((p) => p.index).map((p) => p.path)]
 const today = new Date().toISOString().slice(0, 10)
 await writeFile(
   join(DIST, 'sitemap.xml'),

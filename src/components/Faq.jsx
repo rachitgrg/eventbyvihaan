@@ -1,4 +1,5 @@
 import { faq } from '../content'
+import Ornament from './Ornament'
 import './Faq.css'
 
 // Native <details>: works without JS and every answer is in the HTML for search engines.
@@ -11,6 +12,7 @@ export default function Faq() {
           <h2 className="section-title" id="faq-title">
             Questions, <em>Answered</em>
           </h2>
+          <Ornament />
         </header>
 
         <div className="faq__list" data-reveal>

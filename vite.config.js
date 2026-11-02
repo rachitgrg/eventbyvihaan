@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
@@ -25,6 +26,18 @@ function preloadCriticalFonts() {
   }
 }
 
+const page = (path) => fileURLToPath(new URL(path, import.meta.url))
+
 export default defineConfig({
   plugins: [react(), preloadCriticalFonts()],
+  build: {
+    rollupOptions: {
+      input: {
+        main: page('./index.html'),
+        privacy: page('./privacy/index.html'),
+        terms: page('./terms/index.html'),
+        notFound: page('./404.html'),
+      },
+    },
+  },
 })

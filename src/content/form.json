@@ -1,0 +1,6 @@
+{
+  "_TODO": "Adjust the budget bands to the ranges you actually work in. These lists are also used by the server to validate enquiries.",
+  "eventTypes": ["Wedding", "Engagement / Roka", "Sangeet / Mehendi", "Haldi", "Reception", "Anniversary", "Corporate event", "Other"],
+  "guestRanges": ["Under 100", "100–250", "250–500", "500–1,000", "1,000+"],
+  "budgetRanges": ["Under ₹10 lakh", "₹10–25 lakh", "₹25–50 lakh", "₹50 lakh – ₹1 crore", "Above ₹1 crore", "Not sure yet"]
+}
