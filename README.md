@@ -8,9 +8,10 @@ Built with Vite + React 19, deployed on Vercel. Mobile-first, no animation libra
 ```bash
 npm install
 npm run dev       # http://localhost:5173
-npm run build     # production build into dist/
+npm run build     # client build + SSR build + prerender → dist/ (static HTML)
 npm run preview   # serve the production build
 npm run lint      # oxlint
+npm run brand-assets  # favicon.ico, apple-touch/PWA icons, og-image.jpg from favicon.svg + hero still
 npm run media     # media-src/img/** → AVIF/WebP in public/media/img + src/content/media.json
 ```
 
@@ -48,3 +49,12 @@ in `npm run dev` (with a red "Sample" badge) and never in production builds.
   at a time, and they pause when scrolled off screen.
 - **Theme:** light/dark follows the OS until the visitor picks one; the choice is stored
   in `localStorage` and applied by an inline script in `index.html` before paint.
+
+## SEO
+
+- `npm run build` prerenders the landing page (`src/entry-server.jsx` →
+  `scripts/prerender.mjs`); the browser then hydrates it (`src/entry-client.jsx`),
+  so components must not touch `window`/`document` during render.
+- `scripts/prerender.mjs` also writes the canonical/Open Graph URLs, LocalBusiness
+  JSON-LD, `sitemap.xml` and `robots.txt` from `site.url` in `src/content/site.json`.
+- Title and description live in `index.html`.

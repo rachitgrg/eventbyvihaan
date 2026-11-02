@@ -1,0 +1,29 @@
+{
+  "_TODO": "Review every answer for accuracy (lead times, cities, what's included). Do not add prices you can't honour.",
+  "items": [
+    {
+      "q": "How far in advance should we book our wedding planner?",
+      "a": "For the peak wedding season (October to February) we recommend booking 6–12 months ahead so the best venues and vendors are still available. Smaller functions or off-season dates can often be planned in 2–3 months."
+    },
+    {
+      "q": "Do you plan destination weddings outside Delhi?",
+      "a": "Yes. We are based in New Delhi and regularly plan weddings across Delhi NCR — Gurugram, Noida, Faridabad and Ghaziabad — as well as destination weddings in Rajasthan (Jaipur, Udaipur) and elsewhere in India."
+    },
+    {
+      "q": "How much does a wedding planner cost?",
+      "a": "Every wedding is designed from scratch, so cost depends on your guest count, number of functions, venue and décor. Share your dates and requirements through the enquiry form and we will send a tailored, itemised quote."
+    },
+    {
+      "q": "Can you plan just one function, like a sangeet or haldi?",
+      "a": "Absolutely. Many families book us for a single function — a sangeet night, haldi, mehendi, baraat or reception — as well as for complete multi-day weddings."
+    },
+    {
+      "q": "What does wedding planning with you include?",
+      "a": "Concept and décor design, venue selection, vendor management, baraat and entry choreography, fireworks, entertainment, guest hospitality and complete on-the-day coordination. You can choose full planning or only the parts you need."
+    },
+    {
+      "q": "Can we use our own vendors?",
+      "a": "Yes. We happily coordinate with your caterer, photographer or decorator, and can recommend trusted partners for anything still missing."
+    }
+  ]
+}

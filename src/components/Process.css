@@ -1,0 +1,75 @@
+.process {
+  background: var(--color-bg);
+}
+
+.process__steps {
+  display: grid;
+  gap: 2rem;
+  counter-reset: step;
+}
+
+.process__step {
+  position: relative;
+  padding-left: 4.25rem;
+}
+
+/* Thin gold line joining the steps on mobile */
+.process__step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 1.5rem;
+  top: 3.25rem;
+  bottom: -1.75rem;
+  width: 1px;
+  background: linear-gradient(var(--color-accent), transparent);
+  opacity: 0.6;
+}
+
+.process__number {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 3rem;
+  height: 3rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--color-accent);
+  border-radius: 50%;
+  font-family: var(--font-heading);
+  font-size: var(--step-1);
+  color: var(--color-accent-text);
+}
+
+.process__title {
+  font-family: var(--font-heading);
+  font-size: var(--step-2);
+  font-weight: 500;
+  line-height: 1.2;
+  margin-bottom: 0.5rem;
+  padding-top: 0.35rem;
+}
+
+.process__text {
+  color: var(--color-text-muted);
+  font-size: var(--step--1);
+  line-height: 1.7;
+}
+
+@media (min-width: 900px) {
+  .process__steps {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2.5rem;
+  }
+  .process__step {
+    padding: 4.5rem 0 0;
+  }
+  .process__step:not(:last-child)::after {
+    left: 3.75rem;
+    right: -1.75rem;
+    top: 1.5rem;
+    bottom: auto;
+    width: auto;
+    height: 1px;
+    background: linear-gradient(90deg, var(--color-accent), transparent);
+  }
+}
