@@ -48,8 +48,19 @@ function contentOverrides() {
   }
 }
 
+// `vite preview` serves the same security headers as production (vercel.json),
+// so CSP problems show up locally before deploying.
+const vercelHeaders = Object.fromEntries(
+  JSON.parse(readFileSync(fromRoot('./vercel.json'), 'utf8'))
+    .headers.find((h) => h.source === '/(.*)')
+    .headers.filter((h) => h.key !== 'Strict-Transport-Security')
+    // upgrade-insecure-requests would break http://localhost
+    .map((h) => [h.key, h.value.replace('; upgrade-insecure-requests', '')]),
+)
+
 export default defineConfig({
   plugins: [react(), preloadCriticalFonts(), contentOverrides()],
+  preview: { headers: vercelHeaders },
   build: {
     // Every browser we target supports <link rel=modulepreload>; skip the polyfill.
     modulePreload: { polyfill: false },

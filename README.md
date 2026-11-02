@@ -1,5 +1,7 @@
 # Event By Vihaan — website
 
+> **Going live?** Follow `docs/SETUP.md` (accounts, env vars, admin user, verification).
+
 Marketing site for **Event By Vihaan**, a luxury wedding planning company in Delhi.
 Built with Vite + React 19, deployed on Vercel. Mobile-first, no animation libraries.
 
@@ -86,3 +88,12 @@ of its code (or supabase-js) is in the landing-page bundle.
 
 `npm test` runs the unit and handler tests (`tests/`). Run the functions locally with
 `vercel dev` after copying `.env.example` to `.env.local`.
+
+## Security
+
+- Strict CSP and security headers in `vercel.json` (also applied by `npm run preview`).
+  The one inline script (theme, no-flash) is allowed by hash; `scripts/check-csp.mjs`
+  fails the build if an inline script changes without updating the hash.
+- Secrets live only in Vercel env vars / `.env.local`; only `VITE_*` values reach the browser.
+- Dependabot (`.github/dependabot.yml`) and CI (`.github/workflows/ci.yml`: lint, test,
+  build, `npm audit`).

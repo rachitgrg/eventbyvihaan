@@ -1,12 +1,13 @@
-import { useSyncExternalStore } from 'react'
+import { useEffect, useState } from 'react'
 import { site } from '../content'
 import { posterUrl } from '../lib/media'
 import Ornament from './Ornament'
 import Picture from './Picture'
 import './Hero.css'
 
-// The poster image is the LCP element; the video is a progressive enhancement
-// skipped for reduced motion, Save-Data or 2G connections.
+// The video is a progressive enhancement: it starts only after the page has
+// loaded (so it never competes with CSS/fonts/poster) and is skipped for
+// reduced motion, Save-Data or 2G connections.
 function heroVideo() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null
   const conn = navigator.connection
@@ -14,11 +15,19 @@ function heroVideo() {
   return window.matchMedia('(min-width: 768px)').matches ? '/media/video/hero-1080.mp4' : '/media/video/hero-720.mp4'
 }
 
-const noSubscribe = () => () => {}
-
 export default function Hero() {
-  // null on the server and during hydration, then the real client answer.
-  const videoSrc = useSyncExternalStore(noSubscribe, heroVideo, () => null)
+  const [loaded, setLoaded] = useState(false)
+
+  useEffect(() => {
+    const idle = window.requestIdleCallback ?? ((cb) => setTimeout(cb, 200))
+    const start = () => idle(() => setLoaded(true))
+    if (document.readyState === 'complete') start()
+    else window.addEventListener('load', start, { once: true })
+    return () => window.removeEventListener('load', start)
+  }, [])
+
+  // Always null on the server and during hydration, so the markup matches.
+  const videoSrc = loaded ? heroVideo() : null
 
   return (
     <section className="hero" id="top" aria-labelledby="hero-title">
