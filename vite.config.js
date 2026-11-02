@@ -1,6 +1,11 @@
+import { existsSync, readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+
+const fromRoot = (path) => fileURLToPath(new URL(path, import.meta.url))
+const LANDING = fromRoot('./index.html')
 
 // Fonts used above the fold (hero title + body text). Their file names are
 // hashed at build time, so the preload links are injected after bundling.
@@ -12,8 +17,9 @@ function preloadCriticalFonts() {
     apply: 'build',
     transformIndexHtml: {
       order: 'post',
-      handler(_html, { bundle }) {
-        if (!bundle) return []
+      handler(_html, { bundle, filename }) {
+        // Only the landing page renders the hero text
+        if (!bundle || resolve(filename) !== resolve(LANDING)) return []
         return Object.keys(bundle)
           .filter((file) => CRITICAL_FONTS.some((re) => re.test(file)))
           .map((file) => ({
@@ -26,17 +32,34 @@ function preloadCriticalFonts() {
   }
 }
 
-const page = (path) => fileURLToPath(new URL(path, import.meta.url))
+// Published content fetched from Supabase by scripts/fetch-content.mjs replaces
+// the matching src/content/*.json at build time (client and SSR builds alike).
+function contentOverrides() {
+  const re = /[\\/]src[\\/]content[\\/](site|services|gallery|testimonials)\.json$/
+  return {
+    name: 'content-overrides',
+    apply: 'build',
+    load(id) {
+      const name = re.exec(id)?.[1]
+      if (!name) return null
+      const file = fromRoot(`./.content/${name}.json`)
+      return existsSync(file) ? readFileSync(file, 'utf8') : null
+    },
+  }
+}
 
 export default defineConfig({
-  plugins: [react(), preloadCriticalFonts()],
+  plugins: [react(), preloadCriticalFonts(), contentOverrides()],
   build: {
+    // Every browser we target supports <link rel=modulepreload>; skip the polyfill.
+    modulePreload: { polyfill: false },
     rollupOptions: {
       input: {
-        main: page('./index.html'),
-        privacy: page('./privacy/index.html'),
-        terms: page('./terms/index.html'),
-        notFound: page('./404.html'),
+        main: LANDING,
+        privacy: fromRoot('./privacy/index.html'),
+        terms: fromRoot('./terms/index.html'),
+        notFound: fromRoot('./404.html'),
+        admin: fromRoot('./admin/index.html'),
       },
     },
   },

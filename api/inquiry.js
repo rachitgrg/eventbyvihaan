@@ -2,18 +2,11 @@
 // Validate → honeypot → Turnstile → rate limit → insert (service role) → alerts.
 // Errors returned to the browser are deliberately generic.
 import { createClient } from '@supabase/supabase-js'
+import { env, send } from './_lib/http.js'
 import { buildLeadEmail, clientIp, hashIp, inquirySchema, oneLine, toRow } from './_lib/lead.js'
 
 const RATE_LIMIT = 5
 const RATE_WINDOW_MS = 10 * 60 * 1000
-
-const env = (name) => process.env[name] || ''
-
-function send(res, status, body) {
-  res.setHeader('Cache-Control', 'no-store')
-  res.setHeader('Content-Type', 'application/json; charset=utf-8')
-  res.status(status).send(JSON.stringify(body))
-}
 
 const GENERIC = 'Something went wrong. Please try again, or message us on WhatsApp.'
 

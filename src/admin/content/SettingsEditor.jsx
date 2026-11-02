@@ -1,0 +1,136 @@
+import { useEffect, useState } from 'react'
+import localSite from '../../content/site.json'
+import { safeHttpsUrl } from '../../lib/safe-url'
+import { supabase } from '../supabase'
+
+// Starts from the built-in site.json so nothing is lost the first time it's saved.
+const { _TODO, ...DEFAULTS } = localSite // eslint-disable-line no-unused-vars
+
+const pad = (list, n, empty) => [...list, ...Array(Math.max(0, n - list.length)).fill(empty)].slice(0, n)
+
+export default function SettingsEditor() {
+  const [site, setSite] = useState(null)
+  const [saving, setSaving] = useState(false)
+  const [message, setMessage] = useState('')
+
+  useEffect(() => {
+    supabase
+      .from('site_settings')
+      .select('value')
+      .eq('key', 'site')
+      .maybeSingle()
+      .then(({ data }) => {
+        const loaded = structuredClone({ ...DEFAULTS, ...(data?.value ?? {}) })
+        loaded.contact.phones = pad(loaded.contact.phones, 2, { display: '', tel: '' })
+        loaded.stats = pad(loaded.stats, 3, { value: '', label: '' })
+        setSite(loaded)
+      })
+  }, [])
+
+  if (!site) return <p>Loading…</p>
+
+  // Update a nested path like ['contact', 'email']
+  const set = (path) => (e) => {
+    const next = structuredClone(site)
+    let node = next
+    path.slice(0, -1).forEach((k) => (node = node[k]))
+    node[path.at(-1)] = e.target.value
+    setSite(next)
+  }
+
+  const save = async (e) => {
+    e.preventDefault()
+    setMessage('')
+    for (const [name, url] of Object.entries(site.socials)) {
+      if (url && !safeHttpsUrl(url)) return setMessage(`The ${name} link must start with https://`)
+    }
+    const value = {
+      ...site,
+      contact: {
+        ...site.contact,
+        phones: site.contact.phones.filter((p) => p.display && p.tel),
+        whatsapp: site.contact.whatsapp.replace(/\D/g, ''),
+      },
+      stats: site.stats.filter((s) => s.value && s.label),
+      areaServed: (Array.isArray(site.areaServed) ? site.areaServed.join(',') : site.areaServed)
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+      foundingYear: site.foundingYear ? Number(site.foundingYear) : null,
+    }
+    setSaving(true)
+    const { error } = await supabase.from('site_settings').upsert({ key: 'site', value })
+    setSaving(false)
+    setMessage(error ? 'Could not save.' : 'Saved. Press Publish to update the website.')
+  }
+
+  const field = (label, path, props = {}) => {
+    const value = path.reduce((n, k) => n?.[k], site) ?? ''
+    return (
+      <label className="adm-field" key={path.join('.')}>
+        <span>{label}</span>
+        <input value={value} onChange={set(path)} {...props} />
+      </label>
+    )
+  }
+
+  return (
+    <form className="adm-form adm-settings" onSubmit={save}>
+      <fieldset>
+        <legend>Contact</legend>
+        {site.contact.phones.map((_, i) => (
+          <div className="adm-pair" key={i}>
+            {field(`Phone ${i + 1} (as shown)`, ['contact', 'phones', i, 'display'], { placeholder: '+91 79068 83115' })}
+            {field(`Phone ${i + 1} (dialling)`, ['contact', 'phones', i, 'tel'], { placeholder: '+917906883115', pattern: '\\+?[0-9]{10,15}' })}
+          </div>
+        ))}
+        {field('WhatsApp number (with country code)', ['contact', 'whatsapp'], { required: true, pattern: '[0-9 +]{10,16}' })}
+        {field('WhatsApp pre-filled message', ['contact', 'whatsappMessage'], { maxLength: 300 })}
+        {field('Email', ['contact', 'email'], { type: 'email', required: true })}
+      </fieldset>
+
+      <fieldset>
+        <legend>Address</legend>
+        {field('Street', ['address', 'street'])}
+        <div className="adm-pair">
+          {field('City', ['address', 'locality'], { required: true })}
+          {field('State', ['address', 'region'])}
+        </div>
+        <div className="adm-pair">
+          {field('PIN code', ['address', 'postalCode'], { pattern: '[0-9]{6}' })}
+          {field('Shown on site as', ['address', 'display'])}
+        </div>
+        <label className="adm-field">
+          <span>Areas served (comma-separated)</span>
+          <input
+            value={Array.isArray(site.areaServed) ? site.areaServed.join(', ') : site.areaServed}
+            onChange={(e) => setSite({ ...site, areaServed: e.target.value })}
+          />
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Social profiles (https:// links; leave empty to hide)</legend>
+        {field('Instagram', ['socials', 'instagram'], { type: 'url' })}
+        {field('Facebook', ['socials', 'facebook'], { type: 'url' })}
+        {field('YouTube', ['socials', 'youtube'], { type: 'url' })}
+      </fieldset>
+
+      <fieldset>
+        <legend>About section numbers</legend>
+        {site.stats.map((_, i) => (
+          <div className="adm-pair" key={i}>
+            {field('Number', ['stats', i, 'value'], { placeholder: '500+' })}
+            {field('Label', ['stats', i, 'label'], { placeholder: 'Events curated' })}
+          </div>
+        ))}
+        {field('Founding year', ['foundingYear'], { type: 'number', min: 1950, max: 2100 })}
+      </fieldset>
+
+      <button className="adm-btn adm-btn--primary" disabled={saving}>
+        {saving ? 'Saving…' : 'Save settings'}
+      </button>
+      {message && <p role="status">{message}</p>}
+    </form>
+  )
+}

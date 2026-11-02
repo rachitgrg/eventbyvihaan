@@ -19,18 +19,20 @@ export default function MediaCard({ video, image, alt, label, sizes, className =
       onPointerLeave={onLeave}
     >
       <Picture className="media-card__poster" name={image} alt={alt} sizes={sizes} />
-      <video ref={videoRef} className="media-card__video" muted loop playsInline preload="none" aria-hidden="true" />
+      {video && <video ref={videoRef} className="media-card__video" muted loop playsInline preload="none" aria-hidden="true" />}
       <div className="media-card__overlay" aria-hidden="true" />
-      <button
-        type="button"
-        className="media-card__button"
-        onClick={toggle}
-        aria-pressed={playing}
-        aria-label={`Play ${label} video`}
-        tabIndex={focusable ? undefined : -1}
-      >
-        <span className="media-card__icon">{playing ? <PauseIcon /> : <PlayIcon />}</span>
-      </button>
+      {video && (
+        <button
+          type="button"
+          className="media-card__button"
+          onClick={toggle}
+          aria-pressed={playing}
+          aria-label={`Play ${label} video`}
+          tabIndex={focusable ? undefined : -1}
+        >
+          <span className="media-card__icon">{playing ? <PauseIcon /> : <PlayIcon />}</span>
+        </button>
+      )}
       {children}
     </div>
   )

@@ -8,7 +8,7 @@ export function useInlineVideo(src) {
 
   useEffect(() => {
     const video = videoRef.current
-    if (!video) return
+    if (!video) return // still-only card
     const onPlaying = () => setPlaying(true)
     const onPause = () => setPlaying(false)
     video.addEventListener('playing', onPlaying)

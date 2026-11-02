@@ -58,3 +58,31 @@ in `npm run dev` (with a red "Sample" badge) and never in production builds.
 - `scripts/prerender.mjs` also writes the canonical/Open Graph URLs, LocalBusiness
   JSON-LD, `sitemap.xml` and `robots.txt` from `site.url` in `src/content/site.json`.
 - Title and description live in `index.html`.
+
+## Admin dashboard (`/admin`)
+
+Separate Vite entry (`admin/index.html` → `src/admin/`), `noindex`, lazy-loaded; none
+of its code (or supabase-js) is in the landing-page bundle.
+
+- Supabase email + password, then **mandatory TOTP** (enrol on first login). No sign-up UI.
+  Idle sign-out after 30 minutes.
+- **Leads:** table (desktop) / cards (phone), filters, search, detail drawer with status,
+  notes, follow-up and automatic activity history, Call / WhatsApp / Email, CSV export
+  (formula-injection safe), new-lead badge (polls every minute).
+- **Content:** testimonials, services, gallery (uploads to the `media` bucket) and site
+  settings. **Publish** calls `api/publish.js`, which re-checks the session, MFA and
+  admin membership server-side and triggers the Vercel deploy hook.
+- At build time `scripts/fetch-content.mjs` pulls published content from Supabase into
+  `.content/`, which replaces the matching `src/content/*.json`. If Supabase is not
+  configured, empty or unreachable, the JSON files in the repo are used.
+- `npm run seed-sql` writes `supabase/seed.sql` from the JSON files so the admin starts
+  with today's content.
+
+## API (Vercel functions in `api/`)
+
+- `POST /api/inquiry` — the only way leads get in (validation, honeypot, Turnstile,
+  rate limit, service-role insert, email/Telegram alert).
+- `POST /api/publish` — rebuild trigger for admins.
+
+`npm test` runs the unit and handler tests (`tests/`). Run the functions locally with
+`vercel dev` after copying `.env.example` to `.env.local`.

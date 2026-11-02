@@ -33,3 +33,6 @@ media-src/
 # Local env files (secrets)
 .env
 .env*.local
+
+# Build-time content pulled from Supabase
+.content/
