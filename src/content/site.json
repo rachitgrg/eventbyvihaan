@@ -1,0 +1,45 @@
+{
+  "_TODO": [
+    "Confirm brand spelling. Site uses 'Event By Vihaan'; video watermarks say \"Event's By Vihaan\"; old site said 'Events By Vihaan'.",
+    "Confirm phone 7906883115 (taken from the video watermarks). Add a second number if you have one.",
+    "Replace email with the real business inbox.",
+    "Fill street address + postal code (needed for Google Business Profile / LocalBusiness schema).",
+    "Set foundingYear and make stats.years agree with it (old site said both 'EST. 2024' and '8+ years').",
+    "Add real social profile URLs; empty ones are hidden automatically.",
+    "Set url to the real production domain (used for canonical, sitemap, Open Graph)."
+  ],
+  "brand": {
+    "name": "Event By Vihaan",
+    "lead": "Event",
+    "rest": "By Vihaan",
+    "tagline": "Luxury Weddings & Celebrations"
+  },
+  "url": "https://www.eventbyvihaan.com",
+  "foundingYear": null,
+  "contact": {
+    "phones": [
+      { "display": "+91 79068 83115", "tel": "+917906883115" }
+    ],
+    "whatsapp": "917906883115",
+    "whatsappMessage": "Hi Event By Vihaan! I'd like to plan a celebration. Could you share some details?",
+    "email": "hello@eventbyvihaan.com"
+  },
+  "address": {
+    "street": "",
+    "locality": "New Delhi",
+    "region": "Delhi",
+    "postalCode": "",
+    "country": "IN",
+    "display": "New Delhi, India"
+  },
+  "areaServed": ["Delhi", "Gurugram", "Noida", "Faridabad", "Ghaziabad", "Jaipur", "Udaipur", "Agra"],
+  "socials": {
+    "instagram": "",
+    "facebook": "",
+    "youtube": ""
+  },
+  "stats": [
+    { "value": "500+", "label": "Events curated" },
+    { "value": "8+", "label": "Years of experience" }
+  ]
+}

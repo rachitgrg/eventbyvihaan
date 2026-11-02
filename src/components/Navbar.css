@@ -1,179 +1,182 @@
+/* The mobile menu is position:fixed inside the header, so the header must
+   never be a containing block on mobile: no backdrop-filter/transform/filter
+   below 992px. The blur is a desktop-only enhancement. */
 .navbar {
+  --nav-fg: #fff;
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
+  inset: 0 0 auto;
   z-index: 1000;
-  padding: 1.2rem 0;
-  transition: all 0.4s var(--ease-smooth);
+  padding-top: env(safe-area-inset-top);
+  color: var(--nav-fg);
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+  border-bottom: 1px solid transparent;
 }
 
 .navbar--scrolled {
-  background: var(--color-glass);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid var(--color-border);
-  padding: 0.8rem 0;
+  --nav-fg: var(--color-text);
+  background: var(--color-bg);
+  border-bottom-color: var(--color-border);
+}
+
+.navbar--open {
+  --nav-fg: var(--color-text);
 }
 
 .navbar__inner {
-  width: 90%;
-  max-width: 1280px;
-  margin: 0 auto;
+  width: min(100% - 2 * var(--gutter), 1280px);
+  margin-inline: auto;
+  height: var(--header-h);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 1rem;
 }
 
 .navbar__brand {
+  position: relative;
+  z-index: 2;
+  display: inline-block;
+  line-height: 44px;
   font-family: var(--font-heading);
   font-size: 1.4rem;
-  font-weight: 400;
-  color: #ffffff;
-  letter-spacing: 1px;
-  z-index: 1001;
-  transition: color var(--transition-fast);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
-.navbar--scrolled .navbar__brand {
-  color: var(--color-text);
-}
-
-.brand-accent {
+.navbar__brand-accent {
   color: var(--color-accent);
 }
 
-/* Hamburger & Controls */
 .navbar__controls {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
-  gap: 1rem;
-  z-index: 1001;
+  gap: 0.25rem;
 }
 
 .theme-toggle {
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
   border-radius: 50%;
-  width: 36px;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.1rem;
-  color: #ffffff;
-  transition: all var(--transition-fast);
+  color: inherit;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
 }
 
-.navbar--scrolled .theme-toggle {
-  color: var(--color-text);
-  border-color: var(--color-border);
+.theme-toggle__sun {
+  display: none;
 }
 
-.theme-toggle:hover {
-  background: var(--color-accent);
-  color: var(--color-bg);
-  border-color: var(--color-accent);
+:root[data-theme='dark'] .theme-toggle__sun {
+  display: block;
 }
 
+:root[data-theme='dark'] .theme-toggle__moon {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .theme-toggle__sun {
+    display: block;
+  }
+  :root:not([data-theme='light']) .theme-toggle__moon {
+    display: none;
+  }
+}
+
+/* Hamburger → X */
 .navbar__toggle {
+  width: 44px;
+  height: 44px;
   display: flex;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: 5px;
-  padding: 8px;
-  z-index: 1001;
 }
 
 .navbar__toggle span {
   display: block;
-  width: 24px;
+  width: 22px;
   height: 1.5px;
-  background: #ffffff;
-  transition: all 0.4s var(--ease-smooth);
-  transform-origin: center;
+  background: currentColor;
+  transition: transform var(--transition-fast), opacity var(--transition-fast);
 }
 
-.navbar--scrolled .navbar__toggle span {
-  background: var(--color-text);
+.navbar--open .navbar__toggle span:nth-child(1) {
+  transform: translateY(6.5px) rotate(45deg);
 }
-
-.navbar__toggle.active span:nth-child(1) {
-  transform: rotate(45deg) translate(4px, 4px);
-}
-.navbar__toggle.active span:nth-child(2) {
+.navbar--open .navbar__toggle span:nth-child(2) {
   opacity: 0;
 }
-.navbar__toggle.active span:nth-child(3) {
-  transform: rotate(-45deg) translate(4px, -4px);
+.navbar--open .navbar__toggle span:nth-child(3) {
+  transform: translateY(-6.5px) rotate(-45deg);
 }
 
-/* Mobile Menu */
+/* Mobile full-screen menu */
 .navbar__menu {
   position: fixed;
   inset: 0;
-  background: var(--color-bg);
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2rem;
+  gap: 1.25rem;
+  padding: calc(var(--header-h) + env(safe-area-inset-top)) var(--gutter) env(safe-area-inset-bottom);
+  background: var(--color-bg);
+  color: var(--color-text);
   opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.5s var(--ease-smooth);
-  z-index: 1000;
+  visibility: hidden;
+  transition:
+    opacity 0.35s var(--ease-smooth),
+    visibility 0s linear 0.35s;
 }
 
-.navbar__menu.open {
+.navbar--open .navbar__menu {
   opacity: 1;
-  pointer-events: auto;
+  visibility: visible;
+  transition: opacity 0.35s var(--ease-smooth);
 }
 
 .navbar__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
   font-family: var(--font-heading);
-  font-size: 2rem;
+  font-size: var(--step-3);
   font-weight: 300;
-  color: var(--color-text);
   position: relative;
   transition: color var(--transition-fast);
 }
 
-.navbar__link::after {
-  content: '';
-  position: absolute;
-  bottom: -4px;
-  left: 0;
-  width: 0;
-  height: 1px;
-  background: var(--color-accent);
-  transition: width var(--transition-medium);
-}
-
-.navbar__link:hover {
-  color: var(--color-accent);
-}
-.navbar__link:hover::after {
-  width: 100%;
-}
-
 .navbar__cta {
-  display: inline-block;
-  padding: 0.8rem 2rem;
-  border: 1px solid var(--color-accent);
-  color: var(--color-accent);
-  font-size: 0.8rem;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  transition: all var(--transition-fast);
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
   margin-top: 1rem;
+  padding: 0.75rem 2rem;
+  border: 1px solid var(--color-accent);
+  color: var(--color-accent-text);
+  font-size: var(--step--1);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
-.navbar__cta:hover {
-  background: var(--color-accent);
-  color: var(--color-bg);
-}
-
-/* Desktop */
 @media (min-width: 992px) {
+  .navbar--scrolled {
+    background: var(--color-glass);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
   .navbar__toggle {
     display: none;
   }
@@ -181,44 +184,56 @@
   .navbar__menu {
     position: static;
     flex-direction: row;
-    background: transparent;
+    gap: 2.25rem;
+    padding: 0;
+    background: none;
+    color: inherit;
     opacity: 1;
-    pointer-events: auto;
-    gap: 2.5rem;
+    visibility: visible;
+    transition: none;
   }
 
   .navbar__link {
     font-family: var(--font-body);
-    font-size: 0.85rem;
-    letter-spacing: 1px;
+    font-size: var(--step--1);
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     font-weight: 400;
-    color: #ffffff;
-    transition: color var(--transition-fast);
   }
 
-  .navbar--scrolled .navbar__link {
-    color: var(--color-text);
-  }
-
-  .navbar__link:hover, .navbar--scrolled .navbar__link:hover {
-    color: var(--color-accent);
+  .navbar__link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 10px;
+    width: 100%;
+    height: 1px;
+    background: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--transition-medium);
   }
 
   .navbar__cta {
     margin-top: 0;
-    padding: 0.6rem 1.5rem;
-    color: #ffffff;
-    border-color: rgba(255, 255, 255, 0.4);
+    min-height: 44px;
+    padding: 0.5rem 1.5rem;
+    color: inherit;
   }
+}
 
-  .navbar--scrolled .navbar__cta {
+@media (min-width: 992px) and (hover: hover) and (pointer: fine) {
+  .navbar__link:hover {
     color: var(--color-accent);
-    border-color: var(--color-accent);
   }
-
-  .navbar__cta:hover, .navbar--scrolled .navbar__cta:hover {
+  .navbar__link:hover::after {
+    transform: scaleX(1);
+  }
+  .navbar__cta:hover {
     background: var(--color-accent);
-    color: #ffffff;
+    color: var(--color-on-accent);
+  }
+  .theme-toggle:hover {
+    color: var(--color-accent);
   }
 }

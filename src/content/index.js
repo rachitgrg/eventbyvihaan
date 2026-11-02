@@ -1,0 +1,13 @@
+// Single source for all business content. Edit the JSON files next to this one.
+import site from './site.json'
+import services from './services.json'
+import gallery from './gallery.json'
+import testimonials from './testimonials.json'
+
+export { site, services, gallery }
+
+// Unpublished (sample) testimonials are visible in local dev only.
+export const reviews = testimonials.items.filter((t) => t.published || import.meta.env.DEV)
+
+export const whatsappLink = (message = site.contact.whatsappMessage) =>
+  `https://wa.me/${site.contact.whatsapp}?text=${encodeURIComponent(message)}`

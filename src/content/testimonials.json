@@ -1,0 +1,37 @@
+{
+  "_TODO": "These four are SAMPLE testimonials from the old site and are NOT real. Fake reviews are illegal under consumer law and against Google's rules. Replace them with real client words (with written consent) and set \"published\": true. Unpublished items show only in local dev (with a 'Sample' badge), never in production.",
+  "items": [
+    {
+      "id": "sample-1",
+      "published": false,
+      "rating": 5,
+      "name": "Anjali & Rahul Mehta",
+      "event": "Destination Wedding · Udaipur",
+      "text": "They turned our dream wedding into an absolute fairy tale. Every single detail was immaculate — from the floral canopy to the fairy lights reflecting on the lake. Our guests are still talking about it."
+    },
+    {
+      "id": "sample-2",
+      "published": false,
+      "rating": 5,
+      "name": "Karan M.",
+      "event": "Corporate Gala · Mumbai",
+      "text": "Working with Vihaan's team for our corporate gala was seamless. They understood our brand perfectly and delivered an event that was both elegant and impactful."
+    },
+    {
+      "id": "sample-3",
+      "published": false,
+      "rating": 5,
+      "name": "Priya & Arjun Singh",
+      "event": "Royal Wedding · Jaipur",
+      "text": "From the mehndi to the reception, everything was flawlessly coordinated. The décor was breathtaking, and the team handled every last-minute change with grace."
+    },
+    {
+      "id": "sample-4",
+      "published": false,
+      "rating": 5,
+      "name": "Sunita Sharma",
+      "event": "Silver Jubilee · Delhi",
+      "text": "Our 25th anniversary celebration was made extraordinary. The surprise elements they planned brought tears of joy."
+    }
+  ]
+}

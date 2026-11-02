@@ -1,74 +1,106 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { site } from '../content'
+import ThemeToggle from './ThemeToggle'
 import './Navbar.css'
+
+const LINKS = [
+  { label: 'About', href: '#about' },
+  { label: 'Services', href: '#services' },
+  { label: 'Portfolio', href: '#works' },
+  { label: 'Contact', href: '#contact' },
+]
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [isDark, setIsDark] = useState(false)
+  const [open, setOpen] = useState(false)
+  const toggleRef = useRef(null)
+  const menuRef = useRef(null)
+  const restoreFocus = useRef(false)
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 80)
+    const onScroll = () => setScrolled(window.scrollY > 40)
+    onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  const toggleTheme = () => {
-    setIsDark(!isDark)
-    if (!isDark) {
-      document.documentElement.classList.add('dark')
-    } else {
-      document.documentElement.classList.remove('dark')
+  useEffect(() => {
+    if (!open) return
+    const root = document.documentElement
+    const outside = document.querySelectorAll('main, footer, [data-outside-menu]')
+    const desktop = window.matchMedia('(min-width: 992px)')
+    const toggleButton = toggleRef.current
+
+    const close = (refocus) => {
+      restoreFocus.current = refocus
+      setOpen(false)
     }
+    const onKey = (e) => e.key === 'Escape' && close(true)
+    const onDesktop = (e) => e.matches && close(false)
+
+    root.classList.add('menu-open')
+    outside.forEach((el) => el.setAttribute('inert', ''))
+    menuRef.current?.querySelector('a')?.focus()
+    document.addEventListener('keydown', onKey)
+    desktop.addEventListener('change', onDesktop)
+
+    return () => {
+      root.classList.remove('menu-open')
+      outside.forEach((el) => el.removeAttribute('inert'))
+      document.removeEventListener('keydown', onKey)
+      desktop.removeEventListener('change', onDesktop)
+      if (restoreFocus.current) toggleButton?.focus()
+    }
+  }, [open])
+
+  const onToggle = () => {
+    restoreFocus.current = open
+    setOpen(!open)
+  }
+  const onNavigate = () => {
+    restoreFocus.current = false
+    setOpen(false)
   }
 
-  const links = [
-    { label: 'Home', href: '#home' },
-    { label: 'About', href: '#about' },
-    { label: 'Services', href: '#services' },
-    { label: 'Portfolio', href: '#works' },
-    { label: 'Reviews', href: '#reviews' },
-    { label: 'Contact', href: '#contact' },
-  ]
+  const classes = ['navbar', scrolled && 'navbar--scrolled', open && 'navbar--open'].filter(Boolean).join(' ')
 
   return (
-    <nav className={`navbar ${scrolled ? 'navbar--scrolled' : ''} ${menuOpen ? 'navbar--open' : ''}`}>
+    <header className={classes}>
       <div className="navbar__inner">
-        <a href="#home" className="navbar__brand">
-          <span className="brand-accent">Events</span> By Vihaan
+        <a href="#top" className="navbar__brand" onClick={onNavigate}>
+          <span className="navbar__brand-accent">{site.brand.lead}</span> {site.brand.rest}
         </a>
 
-        <div className="navbar__controls">
-          <button className="theme-toggle" onClick={toggleTheme} aria-label="Toggle Theme">
-            {isDark ? '☀️' : '🌙'}
-          </button>
-          
-          <button
-            className={`navbar__toggle ${menuOpen ? 'active' : ''}`}
-            onClick={() => setMenuOpen(!menuOpen)}
-            aria-label="Toggle navigation"
-          >
-            <span></span>
-            <span></span>
-            <span></span>
-          </button>
-        </div>
-
-        <div className={`navbar__menu ${menuOpen ? 'open' : ''}`}>
-          {links.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="navbar__link"
-              onClick={() => setMenuOpen(false)}
-            >
-              {link.label}
+        <nav className="navbar__nav" aria-label="Main">
+          <div id="site-menu" ref={menuRef} className="navbar__menu">
+            {LINKS.map((link) => (
+              <a key={link.href} href={link.href} className="navbar__link" onClick={onNavigate}>
+                {link.label}
+              </a>
+            ))}
+            <a href="#contact" className="navbar__cta" onClick={onNavigate}>
+              Enquire Now
             </a>
-          ))}
-          <a href="#contact" className="navbar__cta" onClick={() => setMenuOpen(false)}>
-            Book Now
-          </a>
+          </div>
+        </nav>
+
+        <div className="navbar__controls">
+          <ThemeToggle />
+          <button
+            ref={toggleRef}
+            type="button"
+            className="navbar__toggle"
+            onClick={onToggle}
+            aria-expanded={open}
+            aria-controls="site-menu"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+          >
+            <span />
+            <span />
+            <span />
+          </button>
         </div>
       </div>
-    </nav>
+    </header>
   )
 }

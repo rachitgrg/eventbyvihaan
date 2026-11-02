@@ -1,0 +1,56 @@
+[
+  {
+    "id": "baraat",
+    "title": "Baraat",
+    "subtitle": "Grand Procession",
+    "description": "Dhol, lights and a dazzling gateway for the groom's arrival.",
+    "video": "/videos/Our Service/baraat-1.mp4",
+    "poster": "/photos/Our Services/baraat-1.png",
+    "alt": "Illuminated golden baraat gateway with floral pillars at night"
+  },
+  {
+    "id": "fireworks",
+    "title": "Fireworks",
+    "subtitle": "Dazzling Displays",
+    "description": "Sky-shots and cold pyro timed to your biggest moments.",
+    "video": "/videos/Our Service/fireworks-1.mp4",
+    "poster": "/photos/Our Services/fireworks-1.png",
+    "alt": "Blue fireworks bursting above a lit wedding stage"
+  },
+  {
+    "id": "jaimala",
+    "title": "Jaimala",
+    "subtitle": "Sacred Garland",
+    "description": "A choreographed varmala with a stage made for the photographs.",
+    "video": "/videos/Our Service/jaimala-1.mp4",
+    "poster": "/photos/Our Services/jaimala-1.png",
+    "alt": "Bride in a red lehenga walking in, escorted by glowing golden canopies"
+  },
+  {
+    "id": "entry",
+    "title": "Entry",
+    "subtitle": "Dramatic Arrivals",
+    "description": "Bride and groom entries with florals, smoke and music cues.",
+    "video": "/videos/Our Service/entry-1.mp4",
+    "poster": "/photos/Our Services/entry-1.png",
+    "alt": "Couple making their entry on a pink floral pathway before a white palace facade"
+  },
+  {
+    "id": "sangeet",
+    "title": "Sangeet",
+    "subtitle": "Music & Dance",
+    "description": "Stage, sound and choreography for a night of music and dance.",
+    "video": "/videos/Our Service/sangeet-1.mp4",
+    "poster": "/photos/Our Services/sangeet-1.png",
+    "alt": "Couple seated on a white carved jharokha stage surrounded by floating bubbles"
+  },
+  {
+    "id": "haldi",
+    "title": "Haldi",
+    "subtitle": "Joyful Traditions",
+    "description": "Marigold backdrops and playful décor for a sunny haldi.",
+    "video": "/videos/Our Service/haldi-1.mp4",
+    "poster": "/photos/Our Services/haldi-1.png",
+    "alt": "Laughing couple covered in haldi in front of a marigold flower wall"
+  }
+]

@@ -1,86 +1,64 @@
-import { useEffect, useRef, useState } from 'react'
-import gsap from 'gsap'
+import { useSyncExternalStore } from 'react'
+import { site } from '../content'
 import './Hero.css'
 
+const HERO_VIDEO = '/videos/Hero Section/ambani-video.mp4'
+
+// The video is a progressive enhancement: skipped for reduced motion or Save-Data.
+function shouldPlayVideo() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
+  const conn = navigator.connection
+  if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ''))) return false
+  return true
+}
+
+const noSubscribe = () => () => {}
+
 export default function Hero() {
-  const videoRef = useRef(null)
-  const [videoLoaded, setVideoLoaded] = useState(false)
-
-  useEffect(() => {
-    if (videoRef.current) {
-      videoRef.current.play().catch(() => {})
-    }
-
-    // GSAP Animation
-    const ctx = gsap.context(() => {
-      gsap.set('.hero__content', { y: 100, opacity: 0 })
-      gsap.to('.hero__content', {
-        y: 0,
-        opacity: 1,
-        duration: 1.2,
-        ease: 'power3.out',
-        delay: 0.2
-      })
-    })
-
-    return () => ctx.revert()
-  }, [])
+  // false on the server and during hydration, then the real client answer.
+  const playVideo = useSyncExternalStore(noSubscribe, shouldPlayVideo, () => false)
+  const videoSrc = playVideo ? encodeURI(HERO_VIDEO) : null
 
   return (
-    <section className="hero" id="home">
-      {/* Single responsive background video with object-fit: cover */}
-      <video
-        ref={videoRef}
-        className="hero__video"
-        autoPlay
-        loop
-        muted
-        playsInline
-        preload="auto"
-        onCanPlayThrough={() => setVideoLoaded(true)}
-      >
-        <source
-          src="/videos/Hero Section/ambani-video.mp4"
-          type="video/mp4"
+    <section className="hero" id="top" aria-labelledby="hero-title">
+      {videoSrc && (
+        <video
+          className="hero__video"
+          src={videoSrc}
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="metadata"
+          aria-hidden="true"
         />
-      </video>
+      )}
+      <div className="hero__overlay" aria-hidden="true" />
+      <div className="hero__frame" aria-hidden="true" />
 
-      {/* Overlay Gradient */}
-      <div className="hero__overlay"></div>
-
-      {/* Decorative Elements */}
-      <div className="hero__corner hero__corner--tl"></div>
-      <div className="hero__corner hero__corner--tr"></div>
-      <div className="hero__corner hero__corner--bl"></div>
-      <div className="hero__corner hero__corner--br"></div>
-
-      {/* Content */}
       <div className="hero__content">
-        <span className="hero__label">Welcome to</span>
-        <h1 className="hero__title">
+        <p className="hero__label">{site.brand.name}</p>
+        <h1 className="hero__title" id="hero-title">
           <span className="hero__line">Crafting</span>
           <span className="hero__line hero__line--italic">Unforgettable</span>
-          <span className="hero__line">Moments</span>
+          <span className="hero__line">Weddings</span>
         </h1>
-        <div className="hero__divider"></div>
-        <p className="hero__subtitle">
-          Bespoke Luxury Events · Weddings · Celebrations
-        </p>
+        <div className="hero__divider" aria-hidden="true" />
+        <p className="hero__subtitle">Luxury wedding planning &amp; décor · {site.address.locality} &amp; across India</p>
         <div className="hero__actions">
-          <a href="#works" className="hero__btn hero__btn--primary">
-            Explore Our Work
+          <a href="#contact" className="btn btn--primary">
+            Plan Your Wedding
           </a>
-          <a href="#contact" className="hero__btn hero__btn--outline">
-            Get In Touch
+          <a href="#works" className="btn btn--outline hero__btn-outline">
+            See Our Work
           </a>
         </div>
       </div>
 
-      {/* Scroll Indicator */}
-      <div className="hero__scroll">
-        <div className="hero__scroll-line"></div>
+      <a href="#about" className="hero__scroll">
+        <span className="hero__scroll-line" aria-hidden="true" />
         <span>Scroll</span>
-      </div>
+      </a>
     </section>
   )
 }
