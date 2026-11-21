@@ -1,75 +1,234 @@
 .process {
-  background: var(--color-bg);
+  background:
+    radial-gradient(circle at 50% 10%, rgba(201, 169, 110, 0.08), transparent 50%),
+    var(--color-bg);
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: clamp(2.5rem, 4vh, 4.5rem);
+  position: relative;
+}
+
+.process__container {
+  width: min(100% - 2 * var(--gutter), 1200px);
+  margin-inline: auto;
+}
+
+.process__header {
+  margin-bottom: clamp(1.5rem, 2.5vh, 2.75rem);
+}
+
+.process__ornament {
+  margin: 0.75rem auto 0;
+  width: min(160px, 50%);
+  color: var(--color-accent);
+  opacity: 0.85;
 }
 
 .process__steps {
   display: grid;
-  gap: 2rem;
+  gap: 1.25rem;
   counter-reset: step;
 }
 
+/* Base Card Styling */
 .process__step {
   position: relative;
-  padding-left: 4.25rem;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  transition:
+    transform 0.45s var(--ease-smooth),
+    box-shadow 0.45s var(--ease-smooth),
+    background 0.45s var(--ease-smooth),
+    border-color 0.45s var(--ease-smooth);
 }
 
-/* Thin gold line joining the steps on mobile */
-.process__step:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  left: 1.5rem;
-  top: 3.25rem;
-  bottom: -1.75rem;
-  width: 1px;
-  background: linear-gradient(var(--color-accent), transparent);
-  opacity: 0.6;
+.process__card-inner {
+  position: relative;
+  padding: clamp(1.25rem, 1rem + 1vw, 2rem);
+  padding-left: clamp(4.5rem, 4rem + 1vw, 5.25rem);
+  border-radius: inherit;
+  overflow: hidden;
+  height: 100%;
 }
 
 .process__number {
   position: absolute;
-  left: 0;
-  top: 0;
-  width: 3rem;
-  height: 3rem;
+  left: 1.25rem;
+  top: 1.25rem;
+  width: 2.75rem;
+  height: 2.75rem;
   display: grid;
   place-items: center;
   border: 1px solid var(--color-accent);
   border-radius: 50%;
   font-family: var(--font-heading);
-  font-size: var(--step-1);
+  font-size: var(--step-0);
+  font-weight: 500;
   color: var(--color-accent-text);
+  background: var(--color-bg);
+  transition:
+    transform 0.45s var(--ease-smooth),
+    background 0.45s var(--ease-smooth),
+    color 0.45s var(--ease-smooth),
+    box-shadow 0.45s var(--ease-smooth),
+    border-color 0.45s var(--ease-smooth);
 }
 
 .process__title {
   font-family: var(--font-heading);
-  font-size: var(--step-2);
+  font-size: clamp(1.15rem, 1rem + 0.5vw, 1.45rem);
   font-weight: 500;
   line-height: 1.2;
-  margin-bottom: 0.5rem;
-  padding-top: 0.35rem;
+  margin-bottom: 0.45rem;
+  transition: color 0.3s ease;
 }
 
 .process__text {
   color: var(--color-text-muted);
   font-size: var(--step--1);
-  line-height: 1.7;
+  line-height: 1.6;
+  transition: color 0.3s ease;
 }
 
+/* ─────────────────────────────────────────────────────────────
+   Step Color Themes (Indian Luxury Wedding Palettes)
+   ───────────────────────────────────────────────────────────── */
+
+/* Step 1: Champagne & Rose Gold */
+.process__step[data-theme='champagne'] {
+  --step-active-bg: linear-gradient(145deg, rgba(201, 169, 110, 0.18) 0%, rgba(225, 145, 165, 0.12) 100%);
+  --step-active-border: rgba(201, 169, 110, 0.75);
+  --step-active-glow: rgba(201, 169, 110, 0.28);
+  --step-badge-glow: rgba(201, 169, 110, 0.5);
+  --step-title-color: var(--color-accent-text);
+}
+
+/* Step 2: Royal Saffron & Marigold */
+.process__step[data-theme='saffron'] {
+  --step-active-bg: linear-gradient(145deg, rgba(235, 140, 50, 0.16) 0%, rgba(215, 175, 75, 0.14) 100%);
+  --step-active-border: rgba(235, 145, 60, 0.75);
+  --step-active-glow: rgba(235, 140, 50, 0.28);
+  --step-badge-glow: rgba(235, 145, 60, 0.5);
+  --step-title-color: #b86214;
+}
+
+/* Step 3: Royal Emerald & Mughal Gold */
+.process__step[data-theme='emerald'] {
+  --step-active-bg: linear-gradient(145deg, rgba(35, 140, 105, 0.16) 0%, rgba(190, 155, 80, 0.14) 100%);
+  --step-active-border: rgba(45, 150, 115, 0.75);
+  --step-active-glow: rgba(35, 140, 105, 0.28);
+  --step-badge-glow: rgba(35, 140, 105, 0.5);
+  --step-title-color: #1b7a5a;
+}
+
+/* Step 4: Regal Ruby / Sindoor */
+.process__step[data-theme='ruby'] {
+  --step-active-bg: linear-gradient(145deg, rgba(210, 45, 75, 0.18) 0%, rgba(201, 169, 110, 0.2) 100%);
+  --step-active-border: rgba(215, 55, 85, 0.75);
+  --step-active-glow: rgba(210, 45, 75, 0.28);
+  --step-badge-glow: rgba(215, 55, 85, 0.5);
+  --step-title-color: #a81c3c;
+}
+
+/* Dark mode adjustments for title colors */
+:root[data-theme='dark'] .process__step[data-theme='saffron'] {
+  --step-title-color: #f5a04e;
+}
+:root[data-theme='dark'] .process__step[data-theme='emerald'] {
+  --step-title-color: #4ed8a8;
+}
+:root[data-theme='dark'] .process__step[data-theme='ruby'] {
+  --step-title-color: #f76384;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .process__step[data-theme='saffron'] {
+    --step-title-color: #f5a04e;
+  }
+  :root:not([data-theme='light']) .process__step[data-theme='emerald'] {
+    --step-title-color: #4ed8a8;
+  }
+  :root:not([data-theme='light']) .process__step[data-theme='ruby'] {
+    --step-title-color: #f76384;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Active / Pop-out State (On Scroll & On Hover)
+   ───────────────────────────────────────────────────────────── */
+.process__step--active,
+.process__step:hover {
+  transform: translateY(-8px) scale(1.02);
+  background: var(--step-active-bg);
+  border-color: var(--step-active-border);
+  box-shadow:
+    0 20px 40px -10px var(--step-active-glow),
+    0 0 0 1px var(--step-active-border);
+  z-index: 2;
+}
+
+.process__step--active .process__number,
+.process__step:hover .process__number {
+  background: var(--foil);
+  color: #120e09;
+  font-weight: 600;
+  border-color: transparent;
+  box-shadow: 0 0 20px var(--step-badge-glow);
+  transform: scale(1.1);
+}
+
+.process__step--active .process__title,
+.process__step:hover .process__title {
+  color: var(--step-title-color);
+}
+
+.process__step--active .process__text,
+.process__step:hover .process__text {
+  color: var(--color-text);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Desktop: 4 Columns in 1 Row (Fits in 1 Screen)
+   ───────────────────────────────────────────────────────────── */
 @media (min-width: 900px) {
   .process__steps {
     grid-template-columns: repeat(4, 1fr);
-    gap: 2.5rem;
+    gap: 1.25rem;
   }
-  .process__step {
-    padding: 4.5rem 0 0;
+
+  .process__card-inner {
+    padding: 4.75rem 1.25rem 1.5rem;
+    text-align: left;
   }
+
+  .process__number {
+    left: 1.25rem;
+    top: 1.25rem;
+  }
+
+  /* Connecting line between cards */
   .process__step:not(:last-child)::after {
-    left: 3.75rem;
-    right: -1.75rem;
-    top: 1.5rem;
-    bottom: auto;
-    width: auto;
+    content: '';
+    position: absolute;
+    right: -1.25rem;
+    top: 2.6rem;
+    width: 1.25rem;
     height: 1px;
-    background: linear-gradient(90deg, var(--color-accent), transparent);
+    background: linear-gradient(90deg, var(--color-accent), rgba(201, 169, 110, 0.2));
+    opacity: 0.6;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .process__step--active:not(:last-child)::after {
+    background: var(--foil);
+    opacity: 1;
+    box-shadow: 0 0 8px rgba(201, 169, 110, 0.6);
   }
 }

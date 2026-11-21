@@ -82,8 +82,23 @@
 }
 
 @media (min-width: 768px) {
+  .reviews {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: clamp(2rem, 4vh, 4.5rem);
+  }
+
+  .reviews .section-header {
+    margin-bottom: clamp(1rem, 2vh, 2rem);
+  }
+
   .reviews__grid {
     grid-template-columns: repeat(2, 1fr);
-    gap: 2rem;
+    gap: 1.5rem;
+    max-width: 1040px;
+    margin-inline: auto;
   }
 }

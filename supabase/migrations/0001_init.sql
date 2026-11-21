@@ -191,6 +191,17 @@ alter table public.site_settings enable row level security;
 revoke all on table public.inquiries, public.lead_activity, public.admin_users from anon;
 revoke all on sequence public.lead_activity_id_seq from anon;
 
+-- Explicit table-level grants (RLS policies below enforce row access)
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+
+grant select on public.admin_users to authenticated;
+grant select, update, delete on public.inquiries to authenticated;
+grant select on public.lead_activity to authenticated;
+grant all on public.testimonials, public.services, public.gallery_items, public.site_settings to authenticated;
+
+grant select on public.testimonials, public.services, public.gallery_items, public.site_settings to anon;
+
 -- admin_users: a signed-in user may see only their own membership row. No writes
 -- from the API at all — add admins with SQL (see docs/SETUP.md).
 create policy "own membership" on public.admin_users

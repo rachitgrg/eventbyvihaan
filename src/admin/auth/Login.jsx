@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { supabase } from '../supabase'
+import { demo, supabase } from '../supabase'
 
 // Email + password only. There is deliberately no sign-up or magic-link UI.
 export default function Login({ notice, onSignedIn }) {
@@ -26,6 +26,7 @@ export default function Login({ notice, onSignedIn }) {
   return (
     <form className="adm-auth" onSubmit={submit}>
       <h1>Admin sign in</h1>
+      {demo && <p className="adm-notice">Demo mode: type any email and password. All leads are fake.</p>}
       {notice && <p className="adm-notice">{notice}</p>}
       <label className="adm-field">
         <span>Email</span>

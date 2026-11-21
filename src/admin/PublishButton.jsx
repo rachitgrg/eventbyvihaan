@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { supabase } from './supabase'
+import { demo, supabase } from './supabase'
 
 // Triggers a rebuild so content changes appear on the (fully static) public site.
 export default function PublishButton() {
@@ -7,6 +7,7 @@ export default function PublishButton() {
 
   const publish = async () => {
     if (!window.confirm('Publish content changes to the live website? It takes about 1–2 minutes.')) return
+    if (demo) return setState({ status: 'done', message: 'Demo mode — nothing was published.' })
     setState({ status: 'busy', message: '' })
     const {
       data: { session },

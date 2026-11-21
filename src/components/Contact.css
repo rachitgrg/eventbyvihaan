@@ -228,9 +228,43 @@
 }
 
 @media (min-width: 992px) {
+  .contact {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: clamp(2rem, 3.5vh, 4rem);
+  }
+
   .contact__inner {
-    grid-template-columns: 1fr 1.1fr;
-    gap: 5rem;
+    grid-template-columns: 1fr 1.25fr;
+    gap: clamp(2.5rem, 3.5vw, 4.5rem);
     align-items: center;
+  }
+
+  .contact__desc {
+    margin: 0.75rem 0 1.5rem;
+  }
+
+  .contact__details {
+    gap: 1rem;
+  }
+
+  .contact__form-wrapper {
+    padding: clamp(1.25rem, 1.5vw, 2rem);
+  }
+
+  .form-row {
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .form-consent {
+    margin: 0.75rem 0;
+  }
+
+  .contact__submit {
+    margin-top: 0.75rem;
   }
 }

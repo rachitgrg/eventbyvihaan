@@ -1,4 +1,4 @@
-import { MEDIA_BUCKET, supabase } from '../supabase'
+import { demo, MEDIA_BUCKET, supabase } from '../supabase'
 
 // Mirrors the bucket's server-side limits (supabase/migrations/0001_init.sql),
 // so people get a clear message before uploading.
@@ -22,6 +22,7 @@ export function checkFile(file, kind) {
 export async function uploadMedia(file, kind, folder) {
   const problem = checkFile(file, kind)
   if (problem) throw new Error(problem)
+  if (demo) throw new Error('Uploads are turned off in demo mode.')
   const path = `${folder}/${crypto.randomUUID()}.${LIMITS[kind].types[file.type]}`
   const { error } = await supabase.storage
     .from(MEDIA_BUCKET)

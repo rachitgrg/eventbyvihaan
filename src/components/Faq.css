@@ -64,3 +64,18 @@
     color: var(--color-accent-text);
   }
 }
+
+@media (min-width: 768px) {
+  .faq {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: clamp(2rem, 4vh, 4.5rem);
+  }
+
+  .faq .section-header {
+    margin-bottom: clamp(1rem, 2vh, 2rem);
+  }
+}

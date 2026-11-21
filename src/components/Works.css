@@ -45,6 +45,19 @@
 
 /* Desktop with a mouse: seamless CSS marquee over the doubled list */
 @media (min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .works {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: clamp(2rem, 4vh, 4.5rem);
+  }
+
+  .works .section-header {
+    margin-bottom: clamp(1rem, 2vh, 2rem);
+  }
+
   .works__viewport {
     overflow: hidden;
     scroll-snap-type: none;
