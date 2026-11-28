@@ -13,6 +13,12 @@ function chunkReviews(list, size) {
   return pages
 }
 
+function getSlideOffset(slides, index) {
+  const firstLeft = slides[0]?.offsetLeft ?? 0
+  const slide = slides[index]
+  return slide ? Math.max(0, slide.offsetLeft - firstLeft) : 0
+}
+
 export default function Reviews() {
   const pages = chunkReviews(reviews, 2)
   const pageCount = pages.length
@@ -21,7 +27,7 @@ export default function Reviews() {
   const slideRefs = useRef([])
   const activePageRef = useRef(0)
   const touchingRef = useRef(false)
-  const hoveringRef = useRef(false)
+  const readingCardRef = useRef(false)
   const pausedUntilRef = useRef(0)
   const rafRef = useRef(0)
 
@@ -32,20 +38,24 @@ export default function Reviews() {
     activePageRef.current = activePage
   }, [activePage])
 
+  const pauseAuto = useCallback((ms = 8000) => {
+    pausedUntilRef.current = Math.max(pausedUntilRef.current, Date.now() + ms)
+  }, [])
+
   const goToPage = useCallback((index, userInitiated = false) => {
     const viewport = viewportRef.current
     const slide = slideRefs.current[index]
     if (!viewport || !slide) return
     if (userInitiated) {
-      pausedUntilRef.current = Date.now() + 8000
+      pauseAuto(8000)
     }
     setActivePage(index)
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     viewport.scrollTo({
-      left: slide.offsetLeft,
+      left: getSlideOffset(slideRefs.current, index),
       behavior: reduced ? 'auto' : 'smooth',
     })
-  }, [])
+  }, [pauseAuto])
 
   // Track section visibility so auto-slide only runs while the carousel is on screen
   useEffect(() => {
@@ -53,13 +63,13 @@ export default function Reviews() {
     if (!el || pageCount <= 1 || !('IntersectionObserver' in window)) return
     const io = new IntersectionObserver(
       ([entry]) => setOnScreen(entry.isIntersecting),
-      { threshold: 0.25 },
+      { threshold: 0.1 },
     )
     io.observe(el)
     return () => io.disconnect()
   }, [pageCount])
 
-  // Auto-advance to the left every 5s across mobile and desktop when visible & idle
+  // Auto-advance every 4.5s across mobile & desktop when visible and not actively reading/interacting
   useEffect(() => {
     if (pageCount <= 1 || !onScreen) return
     const reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -67,10 +77,10 @@ export default function Reviews() {
     const timer = window.setInterval(() => {
       if (reducedMq.matches) return
       if (document.visibilityState !== 'visible') return
-      if (touchingRef.current || hoveringRef.current || Date.now() < pausedUntilRef.current) return
+      if (touchingRef.current || readingCardRef.current || Date.now() < pausedUntilRef.current) return
       const next = (activePageRef.current + 1) % pageCount
       goToPage(next, false)
-    }, 5000)
+    }, 4500)
 
     return () => window.clearInterval(timer)
   }, [pageCount, onScreen, goToPage])
@@ -90,7 +100,7 @@ export default function Reviews() {
       let minDist = Infinity
       slideRefs.current.forEach((slide, idx) => {
         if (!slide) return
-        const dist = Math.abs(slide.offsetLeft - left)
+        const dist = Math.abs(getSlideOffset(slideRefs.current, idx) - left)
         if (dist < minDist) {
           minDist = dist
           closest = idx
@@ -100,10 +110,6 @@ export default function Reviews() {
         setActivePage(closest)
       }
     })
-  }
-
-  const pauseAuto = () => {
-    pausedUntilRef.current = Date.now() + 8000
   }
 
   if (!reviews.length) return null
@@ -119,40 +125,27 @@ export default function Reviews() {
           <Ornament />
         </header>
 
-        <div
-          className="reviews__carousel"
-          onMouseEnter={() => {
-            hoveringRef.current = true
-          }}
-          onMouseLeave={() => {
-            hoveringRef.current = false
-          }}
-          onFocusCapture={() => {
-            hoveringRef.current = true
-          }}
-          onBlurCapture={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget)) {
-              hoveringRef.current = false
-            }
-          }}
-        >
+        <div className="reviews__carousel">
           <div
             ref={viewportRef}
             className="reviews__viewport"
             data-reveal
             onScroll={pageCount > 1 ? handleScroll : undefined}
+            onWheel={(e) => {
+              if (Math.abs(e.deltaX) > 4) pauseAuto(8000)
+            }}
             onTouchStart={() => {
               touchingRef.current = true
-              pauseAuto()
+              pauseAuto(8000)
             }}
             onTouchEnd={() => {
               touchingRef.current = false
-              pauseAuto()
+              pauseAuto(8000)
             }}
             onTouchCancel={() => {
               touchingRef.current = false
             }}
-            onPointerDown={pauseAuto}
+            onPointerDown={() => pauseAuto(8000)}
           >
             <div className="reviews__track">
               {pages.map((pair, pageIdx) => (
@@ -165,7 +158,23 @@ export default function Reviews() {
                     const reelUrl = safeHttpsUrl(review.instagramUrl ?? review.instagram_url)
                     return (
                       <li key={review.id} className="reviews__item">
-                        <figure className="review-card">
+                        <figure
+                          className="review-card"
+                          onPointerEnter={(e) => {
+                            if (e.pointerType === 'mouse') readingCardRef.current = true
+                          }}
+                          onPointerLeave={(e) => {
+                            if (e.pointerType === 'mouse') readingCardRef.current = false
+                          }}
+                          onFocusCapture={() => {
+                            readingCardRef.current = true
+                          }}
+                          onBlurCapture={(e) => {
+                            if (!e.currentTarget.contains(e.relatedTarget)) {
+                              readingCardRef.current = false
+                            }
+                          }}
+                        >
                           {!review.published && <span className="review-card__sample">Sample — replace before launch</span>}
                           <p className="review-card__stars" role="img" aria-label={`Rated ${review.rating} out of 5`}>
                             {'★'.repeat(review.rating)}

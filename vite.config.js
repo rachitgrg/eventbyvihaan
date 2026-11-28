@@ -48,6 +48,46 @@ function contentOverrides() {
   }
 }
 
+// Rollup extracts the shared src/index.css into its own chunk (src-*.css), and
+// Vite injects entry CSS (main-*.css / static-entry-*.css) before shared chunks
+// in built HTML — reversing dev import order. Put the base stylesheet first so
+// component rules override shared utilities in production just like in dev.
+function orderBaseStylesheet() {
+  return {
+    name: 'order-base-stylesheet',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, { bundle }) {
+        if (!bundle) return html
+        const baseCss = Object.keys(bundle).find((file) => {
+          const asset = bundle[file]
+          return (
+            asset.type === 'asset' &&
+            file.endsWith('.css') &&
+            (asset.names?.includes('src.css') || String(asset.source).includes('--section-y:'))
+          )
+        })
+        if (!baseCss) return html
+
+        const links = [...html.matchAll(/^[ \t]*<link rel="stylesheet"[^>]*>\r?\n?/gm)]
+        const baseIdx = links.findIndex((m) => m[0].includes(`href="/${baseCss}"`))
+        if (baseIdx <= 0) return html
+
+        const first = links[0]
+        const baseMatch = links[baseIdx]
+        const baseTag = /\r?\n$/.test(baseMatch[0]) ? baseMatch[0] : `${baseMatch[0]}\n`
+        return (
+          html.slice(0, first.index) +
+          baseTag +
+          html.slice(first.index, baseMatch.index) +
+          html.slice(baseMatch.index + baseMatch[0].length)
+        )
+      },
+    },
+  }
+}
+
 // `vite preview` serves the same security headers as production (vercel.json),
 // so CSP problems show up locally before deploying.
 const vercelHeaders = Object.fromEntries(
@@ -59,7 +99,7 @@ const vercelHeaders = Object.fromEntries(
 )
 
 export default defineConfig({
-  plugins: [react(), preloadCriticalFonts(), contentOverrides()],
+  plugins: [react(), preloadCriticalFonts(), orderBaseStylesheet(), contentOverrides()],
   preview: { headers: vercelHeaders },
   build: {
     // Every browser we target supports <link rel=modulepreload>; skip the polyfill.

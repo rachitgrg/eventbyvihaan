@@ -9,13 +9,15 @@
 
 /* Horizontal snap carousel showing 2 reviews per slide (stacked on mobile, side-by-side on desktop) */
 .reviews__viewport {
+  position: relative;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0.25rem;
   scroll-behavior: smooth;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
-  padding: 0.5rem 0.25rem 1.25rem;
+  padding: 0.5rem 0.25rem 0.85rem;
   margin: -0.5rem -0.25rem 0;
 }
 
