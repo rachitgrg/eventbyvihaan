@@ -22,7 +22,7 @@
     ],
     "whatsapp": "917906883115",
     "whatsappMessage": "Hi Event By Vihaan! I'd like to plan a celebration. Could you share some details?",
-    "email": "hello@eventbyvihaan.com"
+    "email": "eventbyvihaan@gmail.com"
   },
   "address": {
     "street": "",
@@ -34,8 +34,12 @@
   },
   "areaServed": ["Delhi", "Gurugram", "Noida", "Faridabad", "Ghaziabad", "Jaipur", "Udaipur", "Agra"],
   "socials": {
-    "instagram": "",
-    "facebook": "",
+    "instagram": [
+      { "handle": "eventby_vihaan", "url": "https://www.instagram.com/eventby_vihaan/" },
+      { "handle": "explore_with_vihaan_", "url": "https://www.instagram.com/explore_with_vihaan_/" },
+      { "handle": "momentsbyvihaan", "url": "https://www.instagram.com/momentsbyvihaan/" }
+    ],
+    "facebook": "https://www.facebook.com/people/Event-by-Vihaan/61560749806743/",
     "youtube": ""
   },
   "stats": [

@@ -18,6 +18,8 @@
 
 .contact__title {
   color: #fff;
+  /* Ensure the heading is always white regardless of OS/theme */
+  -webkit-text-fill-color: #fff;
 }
 
 

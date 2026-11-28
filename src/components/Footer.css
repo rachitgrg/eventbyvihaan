@@ -33,6 +33,17 @@
   padding-block: 3.5rem;
 }
 
+/* Mobile: brand spans full width, then 2-col grid for the nav columns */
+@media (max-width: 767px) {
+  .footer__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .footer__brand {
+    grid-column: 1 / -1;
+  }
+}
+
 .footer__brand-name {
   font-family: var(--font-heading);
   font-size: var(--step-2);

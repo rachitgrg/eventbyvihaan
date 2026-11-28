@@ -191,6 +191,38 @@ h3 {
   gap: 0.3rem;
 }
 
+/* Password field wrapper with show/hide toggle */
+.adm-pw-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.adm-pw-wrap input {
+  padding-right: 2.75rem;
+}
+
+.adm-pw-toggle {
+  position: absolute;
+  right: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--a-muted);
+  cursor: pointer;
+  border-radius: 4px;
+  min-height: 0;
+  transition: color 0.2s;
+}
+
+.adm-pw-toggle:hover {
+  color: var(--a-text);
+}
+
 .adm-field > span:first-child {
   font-size: 0.85rem;
   font-weight: 500;

@@ -5,11 +5,24 @@ import './Footer.css'
 
 const YEAR = new Date().getFullYear()
 
-const SOCIALS = [
-  { key: 'instagram', label: 'Instagram', Icon: InstagramIcon },
-  { key: 'facebook', label: 'Facebook', Icon: FacebookIcon },
-  { key: 'youtube', label: 'YouTube', Icon: YoutubeIcon },
-].filter((s) => site.socials[s.key])
+// Build a flat list of social links.
+// instagram can be an array of { handle, url } objects or a plain URL string.
+function buildSocials() {
+  const list = []
+  const { instagram, facebook, youtube } = site.socials
+  if (Array.isArray(instagram)) {
+    instagram.forEach((ig, i) =>
+      list.push({ key: `instagram-${i}`, href: ig.url, label: `Instagram @${ig.handle}`, Icon: InstagramIcon }),
+    )
+  } else if (instagram) {
+    list.push({ key: 'instagram', href: instagram, label: 'Instagram', Icon: InstagramIcon })
+  }
+  if (facebook) list.push({ key: 'facebook', href: facebook, label: 'Facebook', Icon: FacebookIcon })
+  if (youtube) list.push({ key: 'youtube', href: youtube, label: 'YouTube', Icon: YoutubeIcon })
+  return list
+}
+
+const SOCIALS = buildSocials()
 
 export default function Footer() {
   return (
@@ -60,8 +73,8 @@ export default function Footer() {
             <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
             {SOCIALS.length > 0 && (
               <div className="footer__social">
-                {SOCIALS.map(({ key, label, Icon }) => (
-                  <a key={key} href={site.socials[key]} aria-label={label} className="footer__social-link" target="_blank" rel="noopener noreferrer">
+                {SOCIALS.map(({ key, href, label, Icon }) => (
+                  <a key={key} href={href} aria-label={label} className="footer__social-link" target="_blank" rel="noopener noreferrer">
                     <Icon />
                   </a>
                 ))}
