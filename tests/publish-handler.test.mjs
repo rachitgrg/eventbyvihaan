@@ -90,3 +90,35 @@ test('admin with MFA triggers the deploy hook', async () => {
 test('GET is not allowed', async () => {
   assert.equal((await call({}, 'GET')).status, 405)
 })
+
+test('rejects disallowed Origin header when present', async () => {
+  const token = jwt({ sub: 'u1', aal: 'aal2' })
+  state.validTokens.add(token)
+  state.admins.add('u1')
+  const r = await call({ authorization: `Bearer ${token}`, origin: 'https://evil.example', host: 'www.example.com' })
+  assert.equal(r.status, 403)
+  assert.equal(state.hookCalls, 0)
+})
+
+test('deploy hook failure does not leak hook URL in logs or response', async () => {
+  const token = jwt({ sub: 'u1', aal: 'aal2' })
+  state.validTokens.add(token)
+  state.admins.add('u1')
+  const prevErr = console.error
+  const logged = []
+  console.error = (...args) => logged.push(args.join(' '))
+  const prevFetch = globalThis.fetch
+  globalThis.fetch = async (url, init = {}) => {
+    if (String(url) === process.env.VERCEL_DEPLOY_HOOK_URL) throw new Error(`network fail ${url}`)
+    return prevFetch(url, init)
+  }
+  try {
+    const r = await call({ authorization: `Bearer ${token}` })
+    assert.equal(r.status, 500)
+    assert.ok(!logged.join('\n').includes(process.env.VERCEL_DEPLOY_HOOK_URL))
+    assert.ok(!JSON.stringify(r.body).includes(process.env.VERCEL_DEPLOY_HOOK_URL))
+  } finally {
+    console.error = prevErr
+    globalThis.fetch = prevFetch
+  }
+})

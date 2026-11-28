@@ -2,37 +2,29 @@
 // Validate → honeypot → Turnstile → rate limit → insert (service role) → alerts.
 // Errors returned to the browser are deliberately generic.
 import { createClient } from '@supabase/supabase-js'
-import { env, send } from './_lib/http.js'
+import { allowedOrigin, env, send } from './_lib/http.js'
 import { buildLeadEmail, clientIp, hashIp, inquirySchema, oneLine, toRow } from './_lib/lead.js'
 
 const RATE_LIMIT = 5
 const RATE_WINDOW_MS = 10 * 60 * 1000
+const MAX_BODY_BYTES = 16 * 1024
 
 const GENERIC = 'Something went wrong. Please try again, or message us on WhatsApp.'
-
-function allowedOrigin(req) {
-  const origin = req.headers.origin
-  if (!origin) return false
-  const allowed = new Set(
-    [env('SITE_URL'), ...env('EXTRA_ALLOWED_ORIGINS').split(',')]
-      .map((u) => u.trim().replace(/\/+$/, ''))
-      .filter(Boolean),
-  )
-  // Same host as the request (covers Vercel preview URLs)
-  if (req.headers.host && origin === `https://${req.headers.host}`) return true
-  if (process.env.VERCEL_ENV !== 'production' && /^http:\/\/localhost:\d+$/.test(origin)) return true
-  return allowed.has(origin)
-}
 
 async function verifyTurnstile(token, ip) {
   const secret = env('TURNSTILE_SECRET_KEY')
   if (!secret || !token) return false
   const body = new URLSearchParams({ secret, response: token, remoteip: ip })
-  const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-    method: 'POST',
-    body,
-    signal: AbortSignal.timeout(8000),
-  })
+  let r
+  try {
+    r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      body,
+      signal: AbortSignal.timeout(8000),
+    })
+  } catch {
+    throw new Error('Turnstile request failed')
+  }
   if (!r.ok) return false
   const result = await r.json()
   return result.success === true
@@ -44,19 +36,24 @@ async function sendEmail(row) {
   if (!key || !to) return
   const adminUrl = env('SITE_URL') ? `${env('SITE_URL').replace(/\/+$/, '')}/admin/` : ''
   const { subject, html, text } = buildLeadEmail(row, adminUrl)
-  const r = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      from: env('LEAD_FROM_EMAIL') || 'Website <onboarding@resend.dev>',
-      to: to.split(',').map((s) => s.trim()),
-      ...(row.email && { reply_to: row.email }),
-      subject,
-      html,
-      text,
-    }),
-    signal: AbortSignal.timeout(8000),
-  })
+  let r
+  try {
+    r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from: env('LEAD_FROM_EMAIL') || 'Website <onboarding@resend.dev>',
+        to: to.split(',').map((s) => s.trim()),
+        ...(row.email && { reply_to: row.email }),
+        subject,
+        html,
+        text,
+      }),
+      signal: AbortSignal.timeout(8000),
+    })
+  } catch {
+    throw new Error('Resend network error')
+  }
   if (!r.ok) throw new Error(`Resend responded ${r.status}`)
 }
 
@@ -76,12 +73,18 @@ async function sendTelegram(row) {
   ]
     .filter(Boolean)
     .join('\n')
-  const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true }),
-    signal: AbortSignal.timeout(8000),
-  })
+  let r
+  try {
+    r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true }),
+      signal: AbortSignal.timeout(8000),
+    })
+  } catch {
+    // Never propagate fetch error message: it may contain the bot token URL.
+    throw new Error('Telegram network error')
+  }
   if (!r.ok) throw new Error(`Telegram responded ${r.status}`)
 }
 
@@ -91,8 +94,12 @@ export default async function handler(req, res) {
       res.setHeader('Allow', 'POST')
       return send(res, 405, { error: 'Method not allowed' })
     }
-    if (!String(req.headers['content-type'] || '').startsWith('application/json')) {
+    if (!/^application\/json(?:\s*;|$)/i.test(String(req.headers['content-type'] || ''))) {
       return send(res, 415, { error: GENERIC })
+    }
+    const contentLength = Number(req.headers['content-length'])
+    if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
+      return send(res, 413, { error: GENERIC })
     }
     if (!allowedOrigin(req)) return send(res, 403, { error: GENERIC })
 
@@ -104,7 +111,17 @@ export default async function handler(req, res) {
       return send(res, 503, { error: GENERIC })
     }
 
-    const parsed = inquirySchema.safeParse(req.body ?? {})
+    let rawBody
+    try {
+      rawBody = typeof req.body === 'string' ? JSON.parse(req.body) : req.body
+    } catch {
+      return send(res, 400, { error: 'Invalid request body.' })
+    }
+    if (!rawBody || typeof rawBody !== 'object' || Array.isArray(rawBody)) {
+      return send(res, 400, { error: 'Invalid request body.' })
+    }
+
+    const parsed = inquirySchema.safeParse(rawBody)
     if (!parsed.success) {
       const fields = [...new Set(parsed.error.issues.map((i) => String(i.path[0] ?? '')))].filter(Boolean)
       return send(res, 400, { error: 'Please check the highlighted fields.', fields })

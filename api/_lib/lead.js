@@ -15,7 +15,7 @@ export function normalizeIndianPhone(input) {
 }
 
 const optionalChoice = (choices) => z.union([z.literal(''), z.enum(choices)]).optional().default('')
-const text = (max) => z.string().trim().max(max)
+const text = (max) => z.string().trim().max(max).refine((v) => !v.includes('\0'), 'Invalid characters')
 
 const isoDate = z
   .string()
@@ -24,7 +24,7 @@ const isoDate = z
   .refine((v) => {
     if (v === '') return true
     const d = new Date(`${v}T00:00:00Z`)
-    if (Number.isNaN(d.getTime())) return false
+    if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== v) return false
     const now = Date.now()
     return d.getTime() > now - 2 * 864e5 && d.getTime() < now + 5 * 365 * 864e5
   }, 'Date must be in the next few years')
@@ -56,11 +56,16 @@ export function hashIp(ip, salt) {
   return createHash('sha256').update(`${salt}:${ip}`).digest('hex')
 }
 
-/** First hop of x-forwarded-for (set by Vercel's edge), else the socket address. */
+/** Prefer Vercel's platform-set edge IP headers before falling back to x-forwarded-for. */
 export function clientIp(req) {
-  const fwd = req.headers['x-forwarded-for']
-  const first = (Array.isArray(fwd) ? fwd[0] : fwd || '').split(',')[0].trim()
-  return first || req.headers['x-real-ip'] || req.socket?.remoteAddress || 'unknown'
+  const first = (v) => (Array.isArray(v) ? v[0] : v || '').split(',')[0].trim()
+  return (
+    first(req.headers['x-vercel-forwarded-for']) ||
+    first(req.headers['x-real-ip']) ||
+    first(req.headers['x-forwarded-for']) ||
+    req.socket?.remoteAddress ||
+    'unknown'
+  )
 }
 
 export function escapeHtml(value) {

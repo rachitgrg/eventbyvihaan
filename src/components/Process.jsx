@@ -9,7 +9,6 @@ const DESKTOP_BP = 900
 
 export default function Process() {
   const [activeStep, setActiveStep] = useState(0)
-  const [progress, setProgress] = useState(0)
   const sectionRef = useRef(null)
   const stepRefs = useRef([])
   const count = process.steps.length
@@ -30,7 +29,6 @@ export default function Process() {
       const scrollable = Math.max(1, rect.height - (window.innerHeight - stickyOffset))
       const raw = (stickyOffset - rect.top) / scrollable
       const clamped = Math.min(1, Math.max(0, raw))
-      setProgress(clamped)
       const nextStep = Math.min(count - 1, Math.floor(clamped * count * 0.999))
       setActiveStep(nextStep)
     }
@@ -54,7 +52,6 @@ export default function Process() {
             for (const entry of entries) {
               if (entry.isIntersecting) {
                 setActiveStep(index)
-                setProgress(index / Math.max(1, count - 1))
               }
             }
           },
@@ -89,7 +86,6 @@ export default function Process() {
 
   const activeTheme = STEP_THEMES[activeStep % STEP_THEMES.length]
   const activeData = process.steps[activeStep]
-  const lineFill = count > 1 ? activeStep / (count - 1) : 1
 
   return (
     <section
@@ -97,7 +93,6 @@ export default function Process() {
       className="section process"
       id="process"
       aria-labelledby="process-title"
-      style={{ '--step-count': count, '--scroll-progress': progress, '--line-fill': lineFill }}
     >
       <div className="process__sticky">
         <div className="container process__container">

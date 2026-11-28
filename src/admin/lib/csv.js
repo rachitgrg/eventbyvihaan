@@ -1,7 +1,7 @@
 // CSV export that is safe to open in Excel / Google Sheets.
 // Cells starting with = + - @ (or tab / CR) are prefixed with ' so a malicious
 // enquiry like `=HYPERLINK(...)` is shown as text instead of run as a formula.
-const FORMULA = /^[=+\-@\t\r]/
+const FORMULA = /^[=+\-@\t\r\n]/
 
 export function csvCell(value) {
   let s = value == null ? '' : String(value)

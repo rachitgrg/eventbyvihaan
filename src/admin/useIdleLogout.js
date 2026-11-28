@@ -3,32 +3,57 @@ import { useEffect } from 'react'
 const KEY = 'adm:last-activity'
 const EVENTS = ['pointerdown', 'keydown', 'scroll', 'touchstart']
 
+const readStore = () => {
+  try {
+    return Number(localStorage.getItem(KEY)) || 0
+  } catch {
+    return 0
+  }
+}
+
+export const touchIdle = () => {
+  try {
+    localStorage.setItem(KEY, String(Date.now()))
+  } catch {
+    // Storage blocked (private mode); idle timer still runs in-tab via last activity.
+  }
+}
+
+export const clearIdle = () => {
+  try {
+    localStorage.removeItem(KEY)
+  } catch {
+    // Ignore storage access errors.
+  }
+}
+
 /** Signs out after `ms` without interaction, across tabs and reloads. */
 export function useIdleLogout(enabled, ms, onTimeout) {
   useEffect(() => {
     if (!enabled) return
     const now = () => Date.now()
-    const read = () => Number(localStorage.getItem(KEY)) || now()
-    const touch = () => localStorage.setItem(KEY, String(now()))
+    const stored = readStore()
 
     // A stale session from yesterday shouldn't survive a reload.
-    if (now() - read() > ms) {
+    if (stored && now() - stored > ms) {
       onTimeout()
       return
     }
-    touch()
+    let last = now()
+    touchIdle()
 
-    let last = 0
     const onActivity = () => {
+      const current = now()
       // Throttle writes to once every 15s
-      if (now() - last > 15000) {
-        last = now()
-        touch()
+      if (current - last > 15000) {
+        last = current
+        touchIdle()
       }
     }
     EVENTS.forEach((e) => window.addEventListener(e, onActivity, { passive: true }))
     const timer = setInterval(() => {
-      if (now() - read() > ms) onTimeout()
+      const latest = readStore() || last
+      if (now() - latest > ms) onTimeout()
     }, 30000)
 
     return () => {
@@ -37,5 +62,3 @@ export function useIdleLogout(enabled, ms, onTimeout) {
     }
   }, [enabled, ms, onTimeout])
 }
-
-export const clearIdle = () => localStorage.removeItem(KEY)

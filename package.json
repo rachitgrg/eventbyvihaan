@@ -8,10 +8,7 @@
     "build": "npm run content && vite build && vite build --ssr src/entry-server.jsx --outDir dist-ssr && node scripts/prerender.mjs && node scripts/check-csp.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
-    "media": "node scripts/optimize-media.mjs",
-    "brand-assets": "node scripts/generate-brand-assets.mjs",
     "test": "node --test tests/*.test.mjs",
-    "seed-sql": "node scripts/generate-seed.mjs",
     "content": "node --env-file-if-exists=.env.local scripts/fetch-content.mjs"
   },
   "dependencies": {
@@ -24,11 +21,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/react": "^19.2.18",
-    "@types/react-dom": "^19.2.7",
     "@vitejs/plugin-react": "^6.1.1",
     "oxlint": "^1.81.0",
-    "sharp": "^0.35.5",
     "vite": "^8.3.0"
   }
 }

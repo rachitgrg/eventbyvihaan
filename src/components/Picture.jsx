@@ -1,7 +1,7 @@
 import { imageUrl as url, media } from '../lib/media'
 
 /**
- * Responsive AVIF/WebP image from scripts/optimize-media.mjs output.
+ * Responsive AVIF/WebP image from public/media/img/.
  * `name` is the manifest key, e.g. "services/baraat". Always sets width/height
  * (from the original) so the browser reserves space and nothing shifts.
  * Full URLs (admin uploads) render as a plain lazy <img>.
@@ -13,7 +13,7 @@ export default function Picture({ name, alt, sizes = '100vw', className, priorit
     if (/^(https:\/\/|\/)/.test(name)) {
       return <img className={className} src={name} alt={alt} loading={priority ? 'eager' : 'lazy'} decoding="async" />
     }
-    throw new Error(`Picture: "${name}" is not in src/content/media.json — run npm run media`)
+    return null
   }
   const srcSet = (ext) => meta.widths.map((w) => `${url(name, w, ext)} ${w}w`).join(', ')
 

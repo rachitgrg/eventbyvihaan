@@ -27,9 +27,6 @@ dist-ssr
 
 .vercel
 
-# Original full-size media (optimized copies live in public/media)
-media-src/
-
 # Local env files (secrets)
 .env
 .env*.local

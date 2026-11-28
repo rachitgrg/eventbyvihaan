@@ -18,13 +18,14 @@ function describe(a) {
 }
 
 // Native <dialog>: focus trap, Escape to close and inert background for free.
-export default function LeadDrawer({ lead, onClose, onSaved }) {
+export default function LeadDrawer({ lead, onClose, onSaved, onDeleted }) {
   const dialogRef = useRef(null)
   const [status, setStatus] = useState(lead.status)
   const [notes, setNotes] = useState(lead.notes ?? '')
   const [followUp, setFollowUp] = useState(toLocalInput(lead.follow_up_at))
   const [activity, setActivity] = useState([])
   const [saving, setSaving] = useState(false)
+  const [deleting, setDeleting] = useState(false)
   const [message, setMessage] = useState('')
 
   useEffect(() => {
@@ -39,6 +40,7 @@ export default function LeadDrawer({ lead, onClose, onSaved }) {
       .eq('inquiry_id', lead.id)
       .order('created_at', { ascending: false })
       .then(({ data }) => !cancelled && setActivity(data ?? []))
+      .catch(() => {})
     return () => {
       cancelled = true
     }
@@ -48,16 +50,36 @@ export default function LeadDrawer({ lead, onClose, onSaved }) {
     e.preventDefault()
     setSaving(true)
     setMessage('')
-    const { data, error } = await supabase
-      .from('inquiries')
-      .update({ status, notes: notes || null, follow_up_at: fromLocalInput(followUp) })
-      .eq('id', lead.id)
-      .select()
-      .single()
-    setSaving(false)
-    if (error) return setMessage('Could not save. Please try again.')
-    setMessage('Saved')
-    onSaved(data)
+    try {
+      const { data, error } = await supabase
+        .from('inquiries')
+        .update({ status, notes: notes || null, follow_up_at: fromLocalInput(followUp) })
+        .eq('id', lead.id)
+        .select()
+        .single()
+      if (error) return setMessage('Could not save. Please try again.')
+      setMessage('Saved')
+      onSaved(data)
+    } catch {
+      setMessage('Could not save. Please try again.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const remove = async () => {
+    if (!window.confirm(`Delete enquiry from “${lead.name}”? This cannot be undone.`)) return
+    setDeleting(true)
+    setMessage('')
+    try {
+      const { error } = await supabase.from('inquiries').delete().eq('id', lead.id)
+      if (error) return setMessage('Could not delete. Please try again.')
+      onDeleted?.(lead.id)
+    } catch {
+      setMessage('Could not delete. Please try again.')
+    } finally {
+      setDeleting(false)
+    }
   }
 
   const details = [
@@ -126,9 +148,14 @@ export default function LeadDrawer({ lead, onClose, onSaved }) {
           <span>Notes (private)</span>
           <textarea rows="5" maxLength={10000} value={notes} onChange={(e) => setNotes(e.target.value)} />
         </label>
-        <button className="adm-btn adm-btn--primary" disabled={saving}>
-          {saving ? 'Saving…' : 'Save'}
-        </button>
+        <div className="adm-actions">
+          <button className="adm-btn adm-btn--primary" disabled={saving || deleting}>
+            {saving ? 'Saving…' : 'Save'}
+          </button>
+          <button type="button" className="adm-btn adm-btn--danger" onClick={remove} disabled={saving || deleting}>
+            {deleting ? 'Deleting…' : 'Delete lead'}
+          </button>
+        </div>
         {message && <span role="status"> {message}</span>}
       </form>
 

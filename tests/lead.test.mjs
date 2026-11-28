@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { buildLeadEmail, escapeHtml, hashIp, inquirySchema, normalizeIndianPhone, oneLine, toRow } from '../api/_lib/lead.js'
+import { buildLeadEmail, clientIp, escapeHtml, hashIp, inquirySchema, normalizeIndianPhone, oneLine, toRow } from '../api/_lib/lead.js'
 
 const valid = {
   name: 'Asha Verma',
@@ -92,4 +92,23 @@ test('ip hash is salted, stable and hex', () => {
   assert.match(a, /^[0-9a-f]{64}$/)
   assert.equal(a, hashIp('1.2.3.4', 'salt1'))
   assert.notEqual(a, hashIp('1.2.3.4', 'salt2'))
+})
+
+test('rejects impossible calendar dates and null bytes', () => {
+  assert.equal(inquirySchema.safeParse({ ...valid, eventDate: '2026-02-31' }).success, false)
+  assert.equal(inquirySchema.safeParse({ ...valid, eventDate: '2026-04-31' }).success, false)
+  assert.equal(inquirySchema.safeParse({ ...valid, name: 'Asha\0Verma' }).success, false)
+  assert.equal(inquirySchema.safeParse({ ...valid, message: 'hi\0there' }).success, false)
+})
+
+test('clientIp prefers Vercel platform headers over x-forwarded-for', () => {
+  assert.equal(
+    clientIp({ headers: { 'x-vercel-forwarded-for': '198.51.100.2', 'x-real-ip': '198.51.100.3', 'x-forwarded-for': '1.1.1.1' } }),
+    '198.51.100.2',
+  )
+  assert.equal(
+    clientIp({ headers: { 'x-real-ip': '198.51.100.3', 'x-forwarded-for': '1.1.1.1' } }),
+    '198.51.100.3',
+  )
+  assert.equal(clientIp({ headers: { 'x-forwarded-for': '203.0.113.7, 10.0.0.1' } }), '203.0.113.7')
 })

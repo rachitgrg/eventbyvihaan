@@ -19,11 +19,19 @@ export default function Hero() {
   const [loaded, setLoaded] = useState(false)
 
   useEffect(() => {
-    const idle = window.requestIdleCallback ?? ((cb) => setTimeout(cb, 200))
-    const start = () => idle(() => setLoaded(true))
+    let idleId
+    let timerId
+    const start = () => {
+      if (window.requestIdleCallback) idleId = window.requestIdleCallback(() => setLoaded(true))
+      else timerId = window.setTimeout(() => setLoaded(true), 200)
+    }
     if (document.readyState === 'complete') start()
     else window.addEventListener('load', start, { once: true })
-    return () => window.removeEventListener('load', start)
+    return () => {
+      window.removeEventListener('load', start)
+      if (idleId !== undefined) window.cancelIdleCallback?.(idleId)
+      if (timerId !== undefined) window.clearTimeout(timerId)
+    }
   }, [])
 
   // Always null on the server and during hydration, so the markup matches.

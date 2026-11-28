@@ -156,3 +156,59 @@ test('database failure returns a generic 500', async () => {
   assert.equal(r.status, 500)
   assert.ok(!JSON.stringify(r.body).includes('secret detail'))
 })
+
+test('rejects localhost origin in preview and production', async () => {
+  const prev = process.env.VERCEL_ENV
+  try {
+    process.env.VERCEL_ENV = 'preview'
+    assert.equal((await call(body, { origin: 'http://localhost:5173', host: 'preview.vercel.app' })).status, 403)
+    process.env.VERCEL_ENV = 'production'
+    assert.equal((await call(body, { origin: 'http://localhost:5173', host: 'www.example.com' })).status, 403)
+  } finally {
+    if (prev === undefined) delete process.env.VERCEL_ENV
+    else process.env.VERCEL_ENV = prev
+  }
+})
+
+test('rejects malformed, non-object and oversized bodies cleanly', async () => {
+  assert.equal((await call('{not-json')).status, 400)
+  assert.equal((await call(['bad'])).status, 400)
+  assert.equal((await call(body, { 'content-length': '999999' })).status, 413)
+  assert.equal((await call(body, { 'content-type': 'application/json-evil' })).status, 415)
+})
+
+test('Telegram alert failure does not leak bot token in logs', async () => {
+  const prevAlerts = process.env.TELEGRAM_ALERTS
+  const prevToken = process.env.TELEGRAM_BOT_TOKEN
+  const prevChat = process.env.TELEGRAM_CHAT_ID
+  const prevErr = console.error
+  const logged = []
+  console.error = (...args) => logged.push(args.join(' '))
+  process.env.TELEGRAM_ALERTS = 'true'
+  process.env.TELEGRAM_BOT_TOKEN = 'secret-tg-token-999'
+  process.env.TELEGRAM_CHAT_ID = '12345'
+  globalThis.fetch = async (url, init = {}) => {
+    const u = String(url)
+    if (u.includes('turnstile')) return Response.json({ success: true })
+    if (u.startsWith(process.env.SUPABASE_URL) && (init.method === 'HEAD' || init.method === 'GET')) {
+      return new Response(null, { status: 200, headers: { 'content-range': '*/0' } })
+    }
+    if (u.startsWith(process.env.SUPABASE_URL) && init.method === 'POST') return new Response(null, { status: 201 })
+    if (u.includes('api.resend.com')) return Response.json({ id: 'email_1' })
+    if (u.includes('api.telegram.org')) throw new Error(`fetch failed for ${u}`)
+    throw new Error(`unexpected fetch ${u}`)
+  }
+  try {
+    const r = await call(body)
+    assert.equal(r.status, 200)
+    assert.ok(!logged.join('\n').includes('secret-tg-token-999'))
+  } finally {
+    console.error = prevErr
+    if (prevAlerts === undefined) delete process.env.TELEGRAM_ALERTS
+    else process.env.TELEGRAM_ALERTS = prevAlerts
+    if (prevToken === undefined) delete process.env.TELEGRAM_BOT_TOKEN
+    else process.env.TELEGRAM_BOT_TOKEN = prevToken
+    if (prevChat === undefined) delete process.env.TELEGRAM_CHAT_ID
+    else process.env.TELEGRAM_CHAT_ID = prevChat
+  }
+})

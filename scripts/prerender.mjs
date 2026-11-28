@@ -41,7 +41,7 @@ function localBusiness() {
       ...(address.postalCode && { postalCode: address.postalCode }),
       addressCountry: address.country,
     },
-    areaServed: site.areaServed.map((name) => ({ '@type': 'City', name })),
+    areaServed: (site.areaServed ?? []).map((name) => ({ '@type': 'City', name })),
     sameAs: Object.values(socials)
       .flatMap((v) => (Array.isArray(v) ? v.map((item) => item?.url) : [v]))
       .filter(Boolean),

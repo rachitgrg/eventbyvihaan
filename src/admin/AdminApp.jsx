@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { configured, supabase } from './supabase'
-import { clearIdle, useIdleLogout } from './useIdleLogout'
+import { clearIdle, touchIdle, useIdleLogout } from './useIdleLogout'
 import Login from './auth/Login'
 import Mfa from './auth/Mfa'
 import Dashboard from './Dashboard'
@@ -14,34 +14,51 @@ export default function AdminApp() {
   const [notice, setNotice] = useState('')
 
   const evaluate = useCallback(async () => {
-    const {
-      data: { session: current },
-    } = await supabase.auth.getSession()
-    setSession(current)
-    if (!current) return setPhase('signed-out')
+    try {
+      const {
+        data: { session: current },
+        error: sessionError,
+      } = await supabase.auth.getSession()
+      if (sessionError || !current) {
+        clearIdle()
+        setSession(null)
+        return setPhase('signed-out')
+      }
+      setSession(current)
 
-    const { data: aal, error: aalError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
-    if (aalError) return setPhase('signed-out')
-    if (aal.currentLevel !== 'aal2') {
-      const { data: factors } = await supabase.auth.mfa.listFactors()
-      const verified = (factors?.all ?? []).filter((f) => f.factor_type === 'totp' && f.status === 'verified')
-      return setPhase(verified.length ? 'challenge' : 'enroll')
+      const { data: aal, error: aalError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+      if (aalError) {
+        setSession(null)
+        return setPhase('signed-out')
+      }
+      if (aal.currentLevel !== 'aal2') {
+        const { data: factors } = await supabase.auth.mfa.listFactors()
+        const verified = (factors?.all ?? []).filter((f) => f.factor_type === 'totp' && f.status === 'verified')
+        return setPhase(verified.length ? 'challenge' : 'enroll')
+      }
+
+      const { data: member, error } = await supabase
+        .from('admin_users')
+        .select('user_id')
+        .eq('user_id', current.user.id)
+        .maybeSingle()
+      setPhase(!error && member ? 'ready' : 'denied')
+    } catch {
+      setSession(null)
+      setNotice('Could not verify your session. Please sign in again.')
+      setPhase('signed-out')
     }
-
-    const { data: member, error } = await supabase
-      .from('admin_users')
-      .select('user_id')
-      .eq('user_id', current.user.id)
-      .maybeSingle()
-    setPhase(!error && member ? 'ready' : 'denied')
   }, [])
 
   const signOut = useCallback(async (message = '') => {
     clearIdle()
-    await supabase.auth.signOut()
-    setNotice(message)
-    setSession(null)
-    setPhase('signed-out')
+    try {
+      await supabase.auth.signOut()
+    } finally {
+      setNotice(message)
+      setSession(null)
+      setPhase('signed-out')
+    }
   }, [])
 
   const onIdle = useCallback(() => signOut('You were signed out after 30 minutes of inactivity.'), [signOut])
@@ -53,7 +70,11 @@ export default function AdminApp() {
     queueMicrotask(evaluate)
     const { data } = supabase.auth.onAuthStateChange((event) => {
       // Only set state here; calling supabase from this callback can deadlock.
-      if (event === 'SIGNED_OUT') setPhase('signed-out')
+      if (event === 'SIGNED_OUT') {
+        clearIdle()
+        setSession(null)
+        setPhase('signed-out')
+      }
     })
     return () => data.subscription.unsubscribe()
   }, [evaluate])
@@ -61,7 +82,7 @@ export default function AdminApp() {
   if (!configured) {
     return (
       <p className="adm-center">
-        Admin is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY (see .env.example).
+        Admin is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.
       </p>
     )
   }
@@ -74,6 +95,7 @@ export default function AdminApp() {
         <Login
           notice={notice}
           onSignedIn={() => {
+            touchIdle()
             setNotice('')
             evaluate()
           }}

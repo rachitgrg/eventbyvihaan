@@ -156,6 +156,8 @@ export default function Reviews() {
                 >
                   {pair.map((review) => {
                     const reelUrl = safeHttpsUrl(review.instagramUrl ?? review.instagram_url)
+                    const stars = Math.max(1, Math.min(5, Math.round(Number(review.rating) || 5)))
+                    const authorName = String(review.name || 'Guest')
                     return (
                       <li key={review.id} className="reviews__item">
                         <figure
@@ -176,8 +178,8 @@ export default function Reviews() {
                           }}
                         >
                           {!review.published && <span className="review-card__sample">Sample — replace before launch</span>}
-                          <p className="review-card__stars" role="img" aria-label={`Rated ${review.rating} out of 5`}>
-                            {'★'.repeat(review.rating)}
+                          <p className="review-card__stars" role="img" aria-label={`Rated ${stars} out of 5`}>
+                            {'★'.repeat(stars)}
                           </p>
                           <blockquote className="review-card__text">
                             <p>“{review.text}”</p>
@@ -185,10 +187,10 @@ export default function Reviews() {
                           <div className="review-card__footer">
                             <figcaption className="review-card__author">
                               <span className="review-card__avatar" aria-hidden="true">
-                                {review.name.charAt(0)}
+                                {authorName.charAt(0)}
                               </span>
                               <span>
-                                <span className="review-card__name">{review.name}</span>
+                                <span className="review-card__name">{authorName}</span>
                                 <span className="review-card__event">{review.event}</span>
                               </span>
                             </figcaption>
@@ -198,7 +200,7 @@ export default function Reviews() {
                                 className="review-card__reel"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                aria-label={`Watch ${review.name}'s video testimonial on Instagram`}
+                                aria-label={`Watch ${authorName}'s video testimonial on Instagram`}
                                 title="Watch video review on Instagram"
                               >
                                 <InstagramIcon />

@@ -9,6 +9,7 @@ test('CSV neutralises spreadsheet formulas', () => {
   assert.equal(csvCell('-2+3'), `"'-2+3"`)
   assert.equal(csvCell('@SUM(A1)'), `"'@SUM(A1)"`)
   assert.equal(csvCell('\t=1'), `"'\t=1"`)
+  assert.equal(csvCell('\n=1'), `"'\n=1"`)
   assert.equal(csvCell('Asha'), '"Asha"')
   assert.equal(csvCell(null), '""')
 })

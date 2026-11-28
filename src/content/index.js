@@ -12,4 +12,4 @@ export { site, services, gallery, process, faq }
 export const reviews = testimonials.items.filter((t) => t.published || import.meta.env.DEV)
 
 export const whatsappLink = (message = site.contact.whatsappMessage) =>
-  `https://wa.me/${site.contact.whatsapp}?text=${encodeURIComponent(message)}`
+  `https://wa.me/${String(site.contact.whatsapp || '').replace(/\D/g, '')}?text=${encodeURIComponent(message)}`

@@ -28,8 +28,9 @@ export default function Privacy() {
       <p>
         To protect the form from spam we also record a one-way, salted hash of your IP address (we cannot turn it
         back into the IP address) and use Cloudflare Turnstile, which checks that a real person is submitting.
-        We do not use advertising or tracking cookies. The site stores your light/dark theme choice in your own
-        browser only.
+        We do not use advertising or tracking cookies. We use cookieless, aggregated traffic metrics (Vercel Web
+        Analytics) to understand overall site performance without tracking individual visitors across websites. The
+        site stores your light/dark theme choice in your own browser only.
       </p>
 
       <h2>2. Why we use it</h2>
@@ -51,7 +52,7 @@ export default function Privacy() {
       <h2>4. Who we share it with</h2>
       <p>We use a small number of trusted service providers (&ldquo;Data Processors&rdquo;) who handle data only on our instructions:</p>
       <ul>
-        <li><strong>Vercel</strong> — hosts this website;</li>
+        <li><strong>Vercel</strong> — hosts this website and provides cookieless Web Analytics;</li>
         <li><strong>Supabase</strong> — stores enquiries in a secure database;</li>
         <li><strong>Resend</strong> — delivers the enquiry notification email to our team;</li>
         <li><strong>Cloudflare</strong> — Turnstile spam protection.</li>

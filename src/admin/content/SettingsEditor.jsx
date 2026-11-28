@@ -4,12 +4,13 @@ import { safeHttpsUrl } from '../../lib/safe-url'
 import { supabase } from '../supabase'
 
 // Starts from the built-in site.json so nothing is lost the first time it's saved.
-const { _TODO, ...DEFAULTS } = localSite // eslint-disable-line no-unused-vars
+const DEFAULTS = localSite
 
 const pad = (list, n, empty) => [...list, ...Array(Math.max(0, n - list.length)).fill(empty)].slice(0, n)
 
 export default function SettingsEditor() {
   const [site, setSite] = useState(null)
+  const [loadError, setLoadError] = useState('')
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
 
@@ -19,14 +20,20 @@ export default function SettingsEditor() {
       .select('value')
       .eq('key', 'site')
       .maybeSingle()
-      .then(({ data }) => {
+      .then(({ data, error }) => {
+        if (error) return setLoadError('Could not load site settings.')
         const loaded = structuredClone({ ...DEFAULTS, ...(data?.value ?? {}) })
-        loaded.contact.phones = pad(loaded.contact.phones, 2, { display: '', tel: '' })
-        loaded.stats = pad(loaded.stats, 3, { value: '', label: '' })
+        loaded.contact = { ...DEFAULTS.contact, ...(loaded.contact ?? {}) }
+        loaded.address = { ...DEFAULTS.address, ...(loaded.address ?? {}) }
+        loaded.socials = { ...DEFAULTS.socials, ...(loaded.socials ?? {}) }
+        loaded.contact.phones = pad(Array.isArray(loaded.contact.phones) ? loaded.contact.phones : [], 2, { display: '', tel: '' })
+        loaded.stats = pad(Array.isArray(loaded.stats) ? loaded.stats : [], 3, { value: '', label: '' })
         setSite(loaded)
       })
+      .catch(() => setLoadError('Could not load site settings.'))
   }, [])
 
+  if (loadError) return <p className="adm-error" role="alert">{loadError}</p>
   if (!site) return <p>Loading…</p>
 
   // Update a nested path like ['contact', 'email']
@@ -45,24 +52,31 @@ export default function SettingsEditor() {
       const urls = Array.isArray(val) ? val.map((item) => item?.url) : [val]
       if (urls.some((u) => u && !safeHttpsUrl(u))) return setMessage(`Every ${name} link must start with https://`)
     }
+    const phones = site.contact.phones.filter((p) => p.display?.trim() && p.tel?.trim())
+    if (!phones.length) return setMessage('At least one phone number is required.')
     const value = {
       ...site,
       contact: {
         ...site.contact,
-        phones: site.contact.phones.filter((p) => p.display && p.tel),
+        phones,
         whatsapp: site.contact.whatsapp.replace(/\D/g, ''),
       },
       stats: site.stats.filter((s) => s.value && s.label),
-      areaServed: (Array.isArray(site.areaServed) ? site.areaServed.join(',') : site.areaServed)
+      areaServed: (Array.isArray(site.areaServed) ? site.areaServed.join(',') : site.areaServed ?? '')
         .split(',')
         .map((s) => s.trim())
         .filter(Boolean),
       foundingYear: site.foundingYear ? Number(site.foundingYear) : null,
     }
     setSaving(true)
-    const { error } = await supabase.from('site_settings').upsert({ key: 'site', value })
-    setSaving(false)
-    setMessage(error ? 'Could not save.' : 'Saved. Press Publish to update the website.')
+    try {
+      const { error } = await supabase.from('site_settings').upsert({ key: 'site', value })
+      setMessage(error ? 'Could not save.' : 'Saved. Press Publish to update the website.')
+    } catch {
+      setMessage('Could not save.')
+    } finally {
+      setSaving(false)
+    }
   }
 
   const field = (label, path, props = {}) => {

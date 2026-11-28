@@ -48,6 +48,23 @@ try {
     const local = JSON.parse(await readFile(join(ROOT, 'src/content/site.json'), 'utf8'))
     const remote = settings[0].value
     const site = { ...local, ...remote, contact: { ...local.contact, ...remote.contact }, address: { ...local.address, ...remote.address } }
+    const phones = Array.isArray(site.contact.phones)
+      ? site.contact.phones
+          .map((p) => ({
+            display: String(p?.display || '').trim(),
+            tel: String(p?.tel || '').replace(/[^\d+]/g, ''),
+          }))
+          .filter((p) => p.display && /^\+?\d{7,15}$/.test(p.tel))
+      : []
+    site.contact.phones = phones.length ? phones : local.contact.phones
+    const waDigits = String(site.contact.whatsapp || '').replace(/\D/g, '')
+    site.contact.whatsapp = /^\d{7,15}$/.test(waDigits) ? waDigits : local.contact.whatsapp
+    const email = String(site.contact.email || '').trim()
+    site.contact.email = /^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(email) ? email : local.contact.email
+    site.areaServed = Array.isArray(site.areaServed) ? site.areaServed.map((s) => String(s || '').trim()).filter(Boolean) : local.areaServed
+    site.stats = Array.isArray(site.stats)
+      ? site.stats.map((s) => ({ value: String(s?.value || ''), label: String(s?.label || '') })).filter((s) => s.value && s.label)
+      : local.stats
     const sanitizeSocial = (v) =>
       Array.isArray(v)
         ? v.map((item) => ({ handle: String(item?.handle || ''), url: safeHttpsUrl(item?.url) })).filter((item) => item.url)
@@ -59,7 +76,6 @@ try {
     }
     site.socials = Object.fromEntries(Object.entries(mergedSocials).map(([k, v]) => [k, sanitizeSocial(v)]))
     site.url = safeHttpsUrl(site.url) || local.url
-    delete site._TODO
     await write('site', site)
   }
 
@@ -77,8 +93,8 @@ try {
       items: testimonials.map((t) => ({
         id: t.id,
         published: true,
-        rating: t.rating,
-        name: t.name,
+        rating: Math.max(1, Math.min(5, Math.round(Number(t.rating) || 5))),
+        name: String(t.name || '').trim() || 'Guest',
         event: t.event ?? '',
         text: t.text,
         instagramUrl: safeHttpsUrl(t.instagram_url),

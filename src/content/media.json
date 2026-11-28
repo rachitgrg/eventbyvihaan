@@ -1,13 +1,4 @@
 {
-  "about": {
-    "width": 1920,
-    "height": 1080,
-    "widths": [
-      400,
-      800,
-      1200
-    ]
-  },
   "gallery/baraat-night": {
     "width": 720,
     "height": 1280,

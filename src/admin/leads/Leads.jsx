@@ -56,16 +56,21 @@ export default function Leads({ onNewCount }) {
   const isWide = useSyncExternalStore(subscribeWide, () => wide.matches)
 
   const load = useCallback(async () => {
-    const { data, error: loadError } = await supabase
-      .from('inquiries')
-      .select('*')
-      .order('created_at', { ascending: false })
-      .limit(1000)
-    setLoading(false)
-    if (loadError) return setError('Could not load leads. Your session may have expired — try signing in again.')
-    setError('')
-    setRows(data)
-    onNewCount(data.filter((r) => r.status === 'new').length)
+    try {
+      const { data, error: loadError } = await supabase
+        .from('inquiries')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(1000)
+      if (loadError) return setError('Could not load leads. Your session may have expired — try signing in again.')
+      setError('')
+      setRows(data)
+      onNewCount(data.filter((r) => r.status === 'new').length)
+    } catch {
+      setError('Could not load leads. Please check your connection.')
+    } finally {
+      setLoading(false)
+    }
   }, [onNewCount])
 
   useEffect(() => {
@@ -214,6 +219,12 @@ export default function Leads({ onNewCount }) {
             const next = rows.map((r) => (r.id === updated.id ? updated : r))
             setRows(next)
             onNewCount(next.filter((r) => r.status === 'new').length)
+          }}
+          onDeleted={(id) => {
+            const next = rows.filter((r) => r.id !== id)
+            setRows(next)
+            onNewCount(next.filter((r) => r.status === 'new').length)
+            setSelectedId(null)
           }}
         />
       )}

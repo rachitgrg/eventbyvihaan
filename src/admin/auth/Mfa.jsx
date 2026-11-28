@@ -25,7 +25,8 @@ export default function Mfa({ mode, onVerified, onSignOut }) {
 
       if (mode === 'challenge') {
         const verified = totp.find((f) => f.status === 'verified')
-        return setFactorId(verified?.id ?? null)
+        if (!verified?.id) return setError('No verified authenticator found. Please sign out and try again.')
+        return setFactorId(verified.id)
       }
 
       // Remove half-finished enrolments from earlier attempts before starting fresh.
@@ -38,19 +39,24 @@ export default function Mfa({ mode, onVerified, onSignOut }) {
       setFactorId(enrolled.id)
       setQr(enrolled.totp.qr_code)
       setSecret(enrolled.totp.secret)
-    })()
+    })().catch(() => setError('Could not load two-factor settings. Please sign in again.'))
   }, [mode])
 
   const verify = async (e) => {
     e.preventDefault()
-    if (!factorId) return
+    if (!factorId || busy) return
     setBusy(true)
     setError('')
-    const { error: verifyError } = await supabase.auth.mfa.challengeAndVerify({ factorId, code: code.trim() })
-    setBusy(false)
-    setCode('')
-    if (verifyError) return setError('That code didn’t work. Check your phone’s clock and try the newest code.')
-    onVerified()
+    try {
+      const { error: verifyError } = await supabase.auth.mfa.challengeAndVerify({ factorId, code: code.trim() })
+      setCode('')
+      if (verifyError) return setError('That code didn’t work. Check your phone’s clock and try the newest code.')
+      await onVerified()
+    } catch {
+      setError('Could not verify code. Please try again.')
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (

@@ -107,14 +107,18 @@ export default function CollectionEditor({ config }) {
   const [error, setError] = useState('')
 
   const load = useCallback(async () => {
-    const { data, error: loadError } = await supabase
-      .from(config.table)
-      .select('*')
-      .order('sort_order', { ascending: true })
-      .order('created_at', { ascending: true })
-    if (loadError) return setError('Could not load items.')
-    setError('')
-    setRows(data)
+    try {
+      const { data, error: loadError } = await supabase
+        .from(config.table)
+        .select('*')
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: true })
+      if (loadError) return setError('Could not load items.')
+      setError('')
+      setRows(data)
+    } catch {
+      setError('Could not load items.')
+    }
   }, [config.table])
 
   useEffect(() => {
@@ -123,9 +127,13 @@ export default function CollectionEditor({ config }) {
 
   const remove = async (row) => {
     if (!window.confirm(`Delete “${config.title(row)}”? This cannot be undone.`)) return
-    const { error: deleteError } = await supabase.from(config.table).delete().eq('id', row.id)
-    if (deleteError) return setError('Could not delete.')
-    load()
+    try {
+      const { error: deleteError } = await supabase.from(config.table).delete().eq('id', row.id)
+      if (deleteError) return setError('Could not delete.')
+      load()
+    } catch {
+      setError('Could not delete.')
+    }
   }
 
   return (

@@ -1,7 +1,6 @@
 import { lazy, Suspense, useState } from 'react'
 import Leads from './leads/Leads'
 import PublishButton from './PublishButton'
-import { demo } from './supabase'
 
 const Content = lazy(() => import('./content/Content'))
 
@@ -37,11 +36,6 @@ export default function Dashboard({ session, onSignOut }) {
       </header>
 
       <main className="adm-main">
-        {demo && (
-          <p className="adm-notice" role="note">
-            Demo mode: these leads are fake and changes vanish when you reload. Connect Supabase to use real data.
-          </p>
-        )}
         {/* Leads stays mounted so the badge keeps updating while editing content */}
         <div hidden={tab !== 'leads'}>
           <Leads onNewCount={setNewCount} />
