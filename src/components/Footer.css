@@ -33,13 +33,16 @@
   padding-block: 3.5rem;
 }
 
-/* Mobile: brand spans full width, then 2-col grid for the nav columns */
+/* Mobile: brand spans full width, Explore/Services sit in 2 cols, Contact & Follow span full width so handles never overflow */
 @media (max-width: 767px) {
   .footer__grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2rem 1.25rem;
   }
 
-  .footer__brand {
+  .footer__brand,
+  .footer__col--contact,
+  .footer__col--follow {
     grid-column: 1 / -1;
   }
 }
@@ -74,14 +77,18 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .footer__col > a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  max-width: 100%;
   font-size: var(--step--1);
   color: var(--color-text-muted);
+  overflow-wrap: anywhere;
   transition: color var(--transition-fast);
 }
 
@@ -90,6 +97,7 @@
   flex-direction: column;
   gap: 0.25rem;
   width: 100%;
+  min-width: 0;
 }
 
 .footer__social-item {
@@ -97,9 +105,15 @@
   align-items: center;
   gap: 0.65rem;
   min-height: 44px;
+  max-width: 100%;
   font-size: var(--step--1);
   color: var(--color-text-muted);
   transition: color var(--transition-fast);
+}
+
+.footer__social-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .footer__social-icon {

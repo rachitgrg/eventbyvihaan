@@ -191,7 +191,7 @@
 
 .process__medallion {
   position: relative;
-  width: min(100%, 380px, 48vh);
+  width: min(100%, 380px, 46vh);
   aspect-ratio: 1;
   margin-inline: auto;
   border-radius: 50%;
@@ -268,7 +268,8 @@
 
 /* Fine-line SVG styling + stroke-draw animation */
 .process-diagram {
-  width: min(100%, 240px, 30vh);
+  width: min(100%, 240px, 28vh);
+  padding: 0.25rem;
   animation: diagram-enter 0.45s var(--ease-smooth) both;
 }
 
@@ -339,7 +340,7 @@
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
-  margin-left: 4rem;
+  margin-left: clamp(2.75rem, 12vw, 4rem);
   transition:
     grid-template-rows 0.45s var(--ease-smooth),
     opacity 0.35s ease,
@@ -347,8 +348,9 @@
 }
 
 .process__mobile-diagram > .process-diagram {
+  min-height: 0;
   overflow: hidden;
-  width: min(100%, 210px);
+  width: min(100%, 220px);
 }
 
 .process__step--active .process__mobile-diagram {
@@ -356,6 +358,10 @@
   opacity: 1;
   margin-top: 0.5rem;
   margin-bottom: 1rem;
+}
+
+.process__step--active .process__mobile-diagram > .process-diagram {
+  overflow: visible;
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -374,10 +380,10 @@
     .process__sticky {
       position: sticky;
       top: var(--header-h);
-      height: calc(100svh - var(--header-h));
+      min-height: calc(100svh - var(--header-h));
       display: flex;
       align-items: center;
-      padding-block: clamp(0.75rem, 2vh, 2rem);
+      padding-block: clamp(1rem, 2.5vh, 2.25rem);
     }
   }
 

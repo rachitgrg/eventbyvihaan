@@ -6,7 +6,6 @@ export default function PublishButton() {
   const [state, setState] = useState({ status: 'idle', message: '' })
 
   const publish = async () => {
-    if (!window.confirm('Publish content changes to the live website? It takes about 1–2 minutes.')) return
     if (demo) return setState({ status: 'done', message: 'Demo mode — nothing was published.' })
     setState({ status: 'busy', message: '' })
     const {

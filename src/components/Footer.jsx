@@ -65,7 +65,7 @@ export default function Footer() {
             ))}
           </div>
 
-          <div className="footer__col">
+          <div className="footer__col footer__col--contact">
             <h3 className="footer__heading">Contact</h3>
             {site.contact.phones.map((p) => (
               <a key={p.tel} href={`tel:${p.tel}`}>
@@ -91,7 +91,7 @@ export default function Footer() {
                       <span className="footer__social-icon" aria-hidden="true">
                         <Icon />
                       </span>
-                      <span>{text}</span>
+                      <span className="footer__social-text">{text}</span>
                     </a>
                   </li>
                 ))}
