@@ -38,9 +38,11 @@ function Contact({ lead }) {
       <a className="adm-chip" href={waLink(lead.phone)} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
         WhatsApp
       </a>
-      <a className="adm-chip" href={`mailto:${lead.email}`} onClick={(e) => e.stopPropagation()}>
-        Email
-      </a>
+      {lead.email && (
+        <a className="adm-chip" href={`mailto:${lead.email}`} onClick={(e) => e.stopPropagation()}>
+          Email
+        </a>
+      )}
     </span>
   )
 }

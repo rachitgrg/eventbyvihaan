@@ -48,7 +48,16 @@ try {
     const local = JSON.parse(await readFile(join(ROOT, 'src/content/site.json'), 'utf8'))
     const remote = settings[0].value
     const site = { ...local, ...remote, contact: { ...local.contact, ...remote.contact }, address: { ...local.address, ...remote.address } }
-    site.socials = Object.fromEntries(Object.entries({ ...local.socials, ...remote.socials }).map(([k, v]) => [k, safeHttpsUrl(v)]))
+    const sanitizeSocial = (v) =>
+      Array.isArray(v)
+        ? v.map((item) => ({ handle: String(item?.handle || ''), url: safeHttpsUrl(item?.url) })).filter((item) => item.url)
+        : safeHttpsUrl(v)
+    const mergedSocials = { ...local.socials }
+    for (const [k, v] of Object.entries(remote.socials ?? {})) {
+      const clean = sanitizeSocial(v)
+      if (Array.isArray(clean) ? clean.length : clean) mergedSocials[k] = clean
+    }
+    site.socials = Object.fromEntries(Object.entries(mergedSocials).map(([k, v]) => [k, sanitizeSocial(v)]))
     site.url = safeHttpsUrl(site.url) || local.url
     delete site._TODO
     await write('site', site)
@@ -65,7 +74,15 @@ try {
 
   if (testimonials.length) {
     await write('testimonials', {
-      items: testimonials.map((t) => ({ id: t.id, published: true, rating: t.rating, name: t.name, event: t.event ?? '', text: t.text })),
+      items: testimonials.map((t) => ({
+        id: t.id,
+        published: true,
+        rating: t.rating,
+        name: t.name,
+        event: t.event ?? '',
+        text: t.text,
+        instagramUrl: safeHttpsUrl(t.instagram_url),
+      })),
     })
   }
 

@@ -50,7 +50,7 @@ async function sendEmail(row) {
     body: JSON.stringify({
       from: env('LEAD_FROM_EMAIL') || 'Website <onboarding@resend.dev>',
       to: to.split(',').map((s) => s.trim()),
-      reply_to: row.email,
+      ...(row.email && { reply_to: row.email }),
       subject,
       html,
       text,

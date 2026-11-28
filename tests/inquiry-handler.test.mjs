@@ -105,6 +105,13 @@ test('valid enquiry is stored and an escaped alert email is sent', async () => {
   assert.equal(state.emails[0].reply_to, 'asha@example.com')
 })
 
+test('valid enquiry without email stores null and omits reply_to', async () => {
+  const r = await call({ ...body, email: '' })
+  assert.equal(r.status, 200)
+  assert.equal(state.inserted[0].email, null)
+  assert.equal('reply_to' in state.emails[0], false)
+})
+
 test('honeypot submissions get a fake success and are not stored', async () => {
   const r = await call({ ...body, website: 'http://spam.example' })
   assert.equal(r.status, 200)

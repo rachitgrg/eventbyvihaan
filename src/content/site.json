@@ -22,15 +22,15 @@
     ],
     "whatsapp": "917906883115",
     "whatsappMessage": "Hi Event By Vihaan! I'd like to plan a celebration. Could you share some details?",
-    "email": "eventbyvihaan@gmail.com"
+    "email": "Eventbyvihaan@gmail.com"
   },
   "address": {
     "street": "",
-    "locality": "New Delhi",
-    "region": "Delhi",
+    "locality": "Saharanpur",
+    "region": "Uttar Pradesh",
     "postalCode": "",
     "country": "IN",
-    "display": "New Delhi, India"
+    "display": "Saharanpur"
   },
   "areaServed": ["Delhi", "Gurugram", "Noida", "Faridabad", "Ghaziabad", "Jaipur", "Udaipur", "Agra"],
   "socials": {

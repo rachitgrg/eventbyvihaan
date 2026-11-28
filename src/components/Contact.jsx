@@ -49,7 +49,7 @@ function enquiryText(form) {
     'New enquiry from the website',
     `Name: ${form.name}`,
     `Phone: ${form.phone}`,
-    `Email: ${form.email}`,
+    form.email && `Email: ${form.email}`,
     `Event: ${form.eventType}`,
     form.eventDate && `Date: ${form.eventDate}`,
     form.city && `City: ${form.city}`,
@@ -198,8 +198,8 @@ export default function Contact() {
             </div>
 
             <div className="form-row">
-              <Field id="contact-email" label="Email address *">
-                <input type="email" name="email" id="contact-email" required maxLength={254} autoComplete="email" placeholder=" " value={form.email} onChange={onChange} {...aria('email')} />
+              <Field id="contact-email" label="Email address">
+                <input type="email" name="email" id="contact-email" maxLength={254} autoComplete="email" placeholder=" " value={form.email} onChange={onChange} {...aria('email')} />
               </Field>
               <Field id="contact-event" label="Event type *" raised>
                 <Select id="contact-event" name="eventType" value={form.eventType} onChange={onChange} options={formOptions.eventTypes} required />

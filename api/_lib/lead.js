@@ -37,7 +37,7 @@ export const inquirySchema = z
       if (!phone) ctx.addIssue({ code: 'custom', message: 'Enter a valid Indian mobile number' })
       return phone ?? z.NEVER
     }),
-    email: text(254).pipe(z.email()),
+    email: z.union([z.literal(''), text(254).pipe(z.email())]).optional().default(''),
     eventType: z.enum(formOptions.eventTypes),
     eventDate: isoDate.optional().default(''),
     city: text(80).optional().default(''),
@@ -100,8 +100,7 @@ export function buildLeadEmail(row, adminUrl) {
 <table cellspacing="0" cellpadding="0">${rows}</table>
 <p style="margin-top:20px">
   <a href="tel:${escapeHtml(row.phone)}">Call</a> ·
-  <a href="${escapeHtml(wa)}">WhatsApp</a> ·
-  <a href="mailto:${escapeHtml(row.email)}">Email</a>${adminUrl ? ` · <a href="${escapeHtml(adminUrl)}">Open in admin</a>` : ''}
+  <a href="${escapeHtml(wa)}">WhatsApp</a>${row.email ? ` · <a href="mailto:${escapeHtml(row.email)}">Email</a>` : ''}${adminUrl ? ` · <a href="${escapeHtml(adminUrl)}">Open in admin</a>` : ''}
 </p></body></html>`
   const textBody = FIELDS.filter(([, key]) => row[key])
     .map(([label, key]) => `${label}: ${row[key]}`)
@@ -118,7 +117,7 @@ export function toRow(data, { ipHash, userAgent, now = new Date() }) {
   return {
     name: data.name,
     phone: data.phone,
-    email: data.email,
+    email: data.email || null,
     event_type: data.eventType,
     event_date: data.eventDate || null,
     city: data.city || null,

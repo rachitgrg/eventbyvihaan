@@ -26,7 +26,7 @@ function localBusiness() {
     '@type': 'LocalBusiness',
     '@id': `${origin}/#business`,
     name: brand.name,
-    description: 'Luxury wedding planner and event décor company in Delhi NCR, planning weddings across India.',
+    description: 'Luxury wedding planner and event décor company in Saharanpur, serving Delhi NCR and planning weddings across India.',
     url: `${origin}/`,
     image: [abs('/og-image.jpg'), abs('/media/img/hero-1200.webp')],
     logo: abs('/icon-512.png'),
@@ -42,7 +42,9 @@ function localBusiness() {
       addressCountry: address.country,
     },
     areaServed: site.areaServed.map((name) => ({ '@type': 'City', name })),
-    sameAs: Object.values(socials).filter(Boolean),
+    sameAs: Object.values(socials)
+      .flatMap((v) => (Array.isArray(v) ? v.map((item) => item?.url) : [v]))
+      .filter(Boolean),
     ...(site.foundingYear && { foundingDate: String(site.foundingYear) }),
   }
   if (!data.sameAs.length) delete data.sameAs

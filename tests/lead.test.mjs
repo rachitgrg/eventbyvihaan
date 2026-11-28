@@ -32,6 +32,16 @@ test('accepts a valid enquiry and normalizes it', () => {
   assert.equal(r.data.phone, '+917906883115')
 })
 
+test('allows omitting email while still rejecting invalid non-empty emails', () => {
+  const omitted = inquirySchema.safeParse({ ...valid, email: '' })
+  assert.ok(omitted.success)
+  const row = toRow(omitted.data, { ipHash: 'a'.repeat(64), userAgent: 'test' })
+  assert.equal(row.email, null)
+  const { html } = buildLeadEmail(row, '')
+  assert.ok(!html.includes('mailto:'))
+  assert.equal(inquirySchema.safeParse({ ...valid, email: 'bad-email' }).success, false)
+})
+
 test('rejects bad input with field names only', () => {
   const r = inquirySchema.safeParse({ ...valid, phone: '12', email: 'nope', eventType: 'Rave', consent: false })
   assert.equal(r.success, false)

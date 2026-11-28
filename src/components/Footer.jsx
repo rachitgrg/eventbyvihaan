@@ -11,14 +11,16 @@ function buildSocials() {
   const list = []
   const { instagram, facebook, youtube } = site.socials
   if (Array.isArray(instagram)) {
-    instagram.forEach((ig, i) =>
-      list.push({ key: `instagram-${i}`, href: ig.url, label: `Instagram @${ig.handle}`, Icon: InstagramIcon }),
-    )
+    instagram.forEach((ig, i) => {
+      if (!ig?.url) return
+      const handle = ig.handle ? `@${ig.handle}` : 'Instagram'
+      list.push({ key: `instagram-${i}`, href: ig.url, text: handle, label: `Instagram ${handle}`, Icon: InstagramIcon })
+    })
   } else if (instagram) {
-    list.push({ key: 'instagram', href: instagram, label: 'Instagram', Icon: InstagramIcon })
+    list.push({ key: 'instagram', href: instagram, text: 'Instagram', label: 'Instagram', Icon: InstagramIcon })
   }
-  if (facebook) list.push({ key: 'facebook', href: facebook, label: 'Facebook', Icon: FacebookIcon })
-  if (youtube) list.push({ key: 'youtube', href: youtube, label: 'YouTube', Icon: YoutubeIcon })
+  if (facebook) list.push({ key: 'facebook', href: facebook, text: 'Facebook', label: 'Facebook', Icon: FacebookIcon })
+  if (youtube) list.push({ key: 'youtube', href: youtube, text: 'YouTube', label: 'YouTube', Icon: YoutubeIcon })
   return list
 }
 
@@ -71,16 +73,31 @@ export default function Footer() {
               </a>
             ))}
             <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
-            {SOCIALS.length > 0 && (
-              <div className="footer__social">
-                {SOCIALS.map(({ key, href, label, Icon }) => (
-                  <a key={key} href={href} aria-label={label} className="footer__social-link" target="_blank" rel="noopener noreferrer">
-                    <Icon />
-                  </a>
-                ))}
-              </div>
-            )}
           </div>
+
+          {SOCIALS.length > 0 && (
+            <div className="footer__col footer__col--follow">
+              <h3 className="footer__heading">Follow Us</h3>
+              <ul className="footer__social-list">
+                {SOCIALS.map(({ key, href, text, label, Icon }) => (
+                  <li key={key}>
+                    <a
+                      href={href}
+                      aria-label={label}
+                      className="footer__social-item"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <span className="footer__social-icon" aria-hidden="true">
+                        <Icon />
+                      </span>
+                      <span>{text}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
 
         <div className="footer__bottom">

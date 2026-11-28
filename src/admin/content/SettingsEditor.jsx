@@ -41,8 +41,9 @@ export default function SettingsEditor() {
   const save = async (e) => {
     e.preventDefault()
     setMessage('')
-    for (const [name, url] of Object.entries(site.socials)) {
-      if (url && !safeHttpsUrl(url)) return setMessage(`The ${name} link must start with https://`)
+    for (const [name, val] of Object.entries(site.socials)) {
+      const urls = Array.isArray(val) ? val.map((item) => item?.url) : [val]
+      if (urls.some((u) => u && !safeHttpsUrl(u))) return setMessage(`Every ${name} link must start with https://`)
     }
     const value = {
       ...site,
@@ -111,7 +112,11 @@ export default function SettingsEditor() {
 
       <fieldset>
         <legend>Social profiles (https:// links; leave empty to hide)</legend>
-        {field('Instagram', ['socials', 'instagram'], { type: 'url' })}
+        {Array.isArray(site.socials.instagram)
+          ? site.socials.instagram.map((item, i) =>
+              field(`Instagram ${i + 1}${item.handle ? ` (@${item.handle})` : ''}`, ['socials', 'instagram', i, 'url'], { type: 'url' }),
+            )
+          : field('Instagram', ['socials', 'instagram'], { type: 'url' })}
         {field('Facebook', ['socials', 'facebook'], { type: 'url' })}
         {field('YouTube', ['socials', 'youtube'], { type: 'url' })}
       </fieldset>

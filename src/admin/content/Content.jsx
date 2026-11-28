@@ -17,6 +17,7 @@ const COLLECTIONS = {
       { name: 'event', label: 'Event (e.g. Wedding · Udaipur)', type: 'text', maxLength: 120 },
       { name: 'text', label: 'Testimonial', type: 'textarea', required: true, maxLength: 1200 },
       { name: 'rating', label: 'Rating (1–5)', type: 'number', min: 1, max: 5, required: true },
+      { name: 'instagram_url', label: 'Instagram Reel URL (optional video review)', type: 'url', maxLength: 500 },
       { name: 'consent_note', label: 'Consent record (where/when the client agreed to publication)', type: 'text', maxLength: 500 },
       published,
       order,

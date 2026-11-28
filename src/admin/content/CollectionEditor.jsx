@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { safeMediaRef } from '../../lib/safe-url'
+import { safeHttpsUrl, safeMediaRef } from '../../lib/safe-url'
 import { previewUrl } from '../lib/format'
 import { supabase } from '../supabase'
 import MediaField from './MediaField'
@@ -25,6 +25,10 @@ function ItemForm({ config, item, onCancel, onSaved }) {
       if (f.type === 'media') {
         v = v ? safeMediaRef(v) : null
         if (values[f.name] && !v) return setError(`${f.label}: unsupported link.`)
+      }
+      if (f.type === 'url') {
+        v = v ? safeHttpsUrl(v) : null
+        if (String(values[f.name] ?? '').trim() && !v) return setError(`${f.label}: must start with https://`)
       }
       if (typeof v === 'string') v = v.trim() || null
       payload[f.name] = v

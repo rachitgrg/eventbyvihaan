@@ -87,9 +87,11 @@ export default function LeadDrawer({ lead, onClose, onSaved }) {
         <a className="adm-btn" href={waLink(lead.phone)} target="_blank" rel="noopener noreferrer">
           WhatsApp
         </a>
-        <a className="adm-btn" href={`mailto:${lead.email}`}>
-          Email
-        </a>
+        {lead.email && (
+          <a className="adm-btn" href={`mailto:${lead.email}`}>
+            Email
+          </a>
+        )}
       </div>
 
       <dl className="adm-details">
