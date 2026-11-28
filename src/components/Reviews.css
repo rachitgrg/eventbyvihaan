@@ -2,7 +2,12 @@
   background: var(--color-bg-alt);
 }
 
-/* Mobile (< 768px): horizontal snap carousel showing 2 stacked reviews per slide */
+.reviews__carousel {
+  max-width: 1040px;
+  margin-inline: auto;
+}
+
+/* Horizontal snap carousel showing 2 reviews per slide (stacked on mobile, side-by-side on desktop) */
 .reviews__viewport {
   overflow-x: auto;
   scroll-snap-type: x mandatory;
@@ -10,6 +15,8 @@
   overscroll-behavior-x: contain;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+  padding: 0.5rem 0.25rem 1.25rem;
+  margin: -0.5rem -0.25rem 0;
 }
 
 .reviews__viewport::-webkit-scrollbar {
@@ -41,7 +48,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.75rem;
-  margin-top: 1.25rem;
+  margin-top: 0.75rem;
 }
 
 .reviews__arrow {
@@ -56,13 +63,23 @@
   transition:
     border-color var(--transition-fast),
     background-color var(--transition-fast),
-    color var(--transition-fast);
+    color var(--transition-fast),
+    transform var(--transition-fast);
 }
 
 .reviews__arrow:active {
   background: var(--color-accent);
   border-color: var(--color-accent);
   color: var(--color-on-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .reviews__arrow:hover {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-on-accent);
+    transform: translateY(-1px);
+  }
 }
 
 .reviews__dots {
@@ -88,6 +105,12 @@
   transition:
     width 0.35s var(--ease-smooth),
     background-color 0.35s var(--ease-smooth);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .reviews__dot:hover .reviews__dot-pill {
+    background: var(--color-accent-light);
+  }
 }
 
 .reviews__dot--active .reviews__dot-pill {
@@ -219,26 +242,13 @@
     margin-bottom: clamp(1rem, 2vh, 2rem);
   }
 
-  .reviews__viewport {
-    overflow: visible;
-    scroll-snap-type: none;
-  }
-
   .reviews__track {
-    display: grid;
     gap: 1.5rem;
-    max-width: 1040px;
-    margin-inline: auto;
   }
 
   .reviews__slide {
-    display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 1.5rem;
     align-content: stretch;
-  }
-
-  .reviews__controls {
-    display: none;
   }
 }

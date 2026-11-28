@@ -5,7 +5,7 @@ function ConsultationDiagram() {
   return (
     <svg
       className="process-diagram__svg"
-      viewBox="-12 -12 304 264"
+      viewBox="-18 -18 316 276"
       fill="none"
       aria-hidden="true"
       focusable="false"
@@ -73,7 +73,7 @@ function ConceptBudgetDiagram() {
   return (
     <svg
       className="process-diagram__svg"
-      viewBox="-12 -12 304 264"
+      viewBox="-18 -18 316 276"
       fill="none"
       aria-hidden="true"
       focusable="false"
@@ -122,7 +122,7 @@ function DesignVendorsDiagram() {
   return (
     <svg
       className="process-diagram__svg"
-      viewBox="-12 -12 304 264"
+      viewBox="-18 -18 316 276"
       fill="none"
       aria-hidden="true"
       focusable="false"
@@ -189,7 +189,7 @@ function WeddingDaysDiagram() {
   return (
     <svg
       className="process-diagram__svg"
-      viewBox="-12 -12 304 264"
+      viewBox="-18 -18 316 276"
       fill="none"
       aria-hidden="true"
       focusable="false"

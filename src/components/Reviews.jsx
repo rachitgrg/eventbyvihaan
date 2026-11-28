@@ -21,6 +21,7 @@ export default function Reviews() {
   const slideRefs = useRef([])
   const activePageRef = useRef(0)
   const touchingRef = useRef(false)
+  const hoveringRef = useRef(false)
   const pausedUntilRef = useRef(0)
   const rafRef = useRef(0)
 
@@ -46,7 +47,7 @@ export default function Reviews() {
     })
   }, [])
 
-  // Track section visibility so auto-swipe only runs while the carousel is on screen
+  // Track section visibility so auto-slide only runs while the carousel is on screen
   useEffect(() => {
     const el = viewportRef.current
     if (!el || pageCount <= 1 || !('IntersectionObserver' in window)) return
@@ -58,16 +59,15 @@ export default function Reviews() {
     return () => io.disconnect()
   }, [pageCount])
 
-  // Auto-advance to the left every 5s on mobile when visible and not recently swiped
+  // Auto-advance to the left every 5s across mobile and desktop when visible & idle
   useEffect(() => {
     if (pageCount <= 1 || !onScreen) return
-    const mobileMq = window.matchMedia('(max-width: 767px)')
     const reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)')
 
     const timer = window.setInterval(() => {
-      if (!mobileMq.matches || reducedMq.matches) return
+      if (reducedMq.matches) return
       if (document.visibilityState !== 'visible') return
-      if (touchingRef.current || Date.now() < pausedUntilRef.current) return
+      if (touchingRef.current || hoveringRef.current || Date.now() < pausedUntilRef.current) return
       const next = (activePageRef.current + 1) % pageCount
       goToPage(next, false)
     }, 5000)
@@ -120,115 +120,133 @@ export default function Reviews() {
         </header>
 
         <div
-          ref={viewportRef}
-          className="reviews__viewport"
-          data-reveal
-          onScroll={pageCount > 1 ? handleScroll : undefined}
-          onTouchStart={() => {
-            touchingRef.current = true
-            pauseAuto()
+          className="reviews__carousel"
+          onMouseEnter={() => {
+            hoveringRef.current = true
           }}
-          onTouchEnd={() => {
-            touchingRef.current = false
-            pauseAuto()
+          onMouseLeave={() => {
+            hoveringRef.current = false
           }}
-          onTouchCancel={() => {
-            touchingRef.current = false
+          onFocusCapture={() => {
+            hoveringRef.current = true
           }}
-          onPointerDown={pauseAuto}
+          onBlurCapture={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) {
+              hoveringRef.current = false
+            }
+          }}
         >
-          <div className="reviews__track">
-            {pages.map((pair, pageIdx) => (
-              <ul
-                key={pair.map((r) => r.id).join('-')}
-                ref={(el) => (slideRefs.current[pageIdx] = el)}
-                className="reviews__slide"
-              >
-                {pair.map((review) => {
-                  const reelUrl = safeHttpsUrl(review.instagramUrl ?? review.instagram_url)
-                  return (
-                    <li key={review.id} className="reviews__item">
-                      <figure className="review-card">
-                        {!review.published && <span className="review-card__sample">Sample — replace before launch</span>}
-                        <p className="review-card__stars" role="img" aria-label={`Rated ${review.rating} out of 5`}>
-                          {'★'.repeat(review.rating)}
-                        </p>
-                        <blockquote className="review-card__text">
-                          <p>“{review.text}”</p>
-                        </blockquote>
-                        <div className="review-card__footer">
-                          <figcaption className="review-card__author">
-                            <span className="review-card__avatar" aria-hidden="true">
-                              {review.name.charAt(0)}
-                            </span>
-                            <span>
-                              <span className="review-card__name">{review.name}</span>
-                              <span className="review-card__event">{review.event}</span>
-                            </span>
-                          </figcaption>
-                          {reelUrl && (
-                            <a
-                              href={reelUrl}
-                              className="review-card__reel"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              aria-label={`Watch ${review.name}'s video testimonial on Instagram`}
-                              title="Watch video review on Instagram"
-                            >
-                              <InstagramIcon />
-                            </a>
-                          )}
-                        </div>
-                      </figure>
-                    </li>
-                  )
-                })}
-              </ul>
-            ))}
-          </div>
-        </div>
-
-        {pageCount > 1 && (
-          <div className="reviews__controls" aria-label="Testimonial slides">
-            <button
-              type="button"
-              className="reviews__arrow"
-              aria-label="Previous testimonials"
-              onClick={() => goToPage((activePage - 1 + pageCount) % pageCount, true)}
-            >
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
-                <path d="M15 18l-6-6 6-6" />
-              </svg>
-            </button>
-
-            <div className="reviews__dots" role="tablist" aria-label="Select testimonial pair">
-              {pages.map((pair, idx) => (
-                <button
+          <div
+            ref={viewportRef}
+            className="reviews__viewport"
+            data-reveal
+            onScroll={pageCount > 1 ? handleScroll : undefined}
+            onTouchStart={() => {
+              touchingRef.current = true
+              pauseAuto()
+            }}
+            onTouchEnd={() => {
+              touchingRef.current = false
+              pauseAuto()
+            }}
+            onTouchCancel={() => {
+              touchingRef.current = false
+            }}
+            onPointerDown={pauseAuto}
+          >
+            <div className="reviews__track">
+              {pages.map((pair, pageIdx) => (
+                <ul
                   key={pair.map((r) => r.id).join('-')}
-                  type="button"
-                  role="tab"
-                  aria-selected={idx === activePage}
-                  aria-label={`Show reviews ${idx * 2 + 1} to ${Math.min((idx + 1) * 2, reviews.length)}`}
-                  className={`reviews__dot ${idx === activePage ? 'reviews__dot--active' : ''}`}
-                  onClick={() => goToPage(idx, true)}
+                  ref={(el) => (slideRefs.current[pageIdx] = el)}
+                  className="reviews__slide"
                 >
-                  <span className="reviews__dot-pill" aria-hidden="true" />
-                </button>
+                  {pair.map((review) => {
+                    const reelUrl = safeHttpsUrl(review.instagramUrl ?? review.instagram_url)
+                    return (
+                      <li key={review.id} className="reviews__item">
+                        <figure className="review-card">
+                          {!review.published && <span className="review-card__sample">Sample — replace before launch</span>}
+                          <p className="review-card__stars" role="img" aria-label={`Rated ${review.rating} out of 5`}>
+                            {'★'.repeat(review.rating)}
+                          </p>
+                          <blockquote className="review-card__text">
+                            <p>“{review.text}”</p>
+                          </blockquote>
+                          <div className="review-card__footer">
+                            <figcaption className="review-card__author">
+                              <span className="review-card__avatar" aria-hidden="true">
+                                {review.name.charAt(0)}
+                              </span>
+                              <span>
+                                <span className="review-card__name">{review.name}</span>
+                                <span className="review-card__event">{review.event}</span>
+                              </span>
+                            </figcaption>
+                            {reelUrl && (
+                              <a
+                                href={reelUrl}
+                                className="review-card__reel"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label={`Watch ${review.name}'s video testimonial on Instagram`}
+                                title="Watch video review on Instagram"
+                              >
+                                <InstagramIcon />
+                              </a>
+                            )}
+                          </div>
+                        </figure>
+                      </li>
+                    )
+                  })}
+                </ul>
               ))}
             </div>
-
-            <button
-              type="button"
-              className="reviews__arrow"
-              aria-label="Next testimonials"
-              onClick={() => goToPage((activePage + 1) % pageCount, true)}
-            >
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
-                <path d="M9 18l6-6-6-6" />
-              </svg>
-            </button>
           </div>
-        )}
+
+          {pageCount > 1 && (
+            <div className="reviews__controls" aria-label="Testimonial slides">
+              <button
+                type="button"
+                className="reviews__arrow"
+                aria-label="Previous testimonials"
+                onClick={() => goToPage((activePage - 1 + pageCount) % pageCount, true)}
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+                  <path d="M15 18l-6-6 6-6" />
+                </svg>
+              </button>
+
+              <div className="reviews__dots" role="tablist" aria-label="Select testimonial pair">
+                {pages.map((pair, idx) => (
+                  <button
+                    key={pair.map((r) => r.id).join('-')}
+                    type="button"
+                    role="tab"
+                    aria-selected={idx === activePage}
+                    aria-label={`Show reviews ${idx * 2 + 1} to ${Math.min((idx + 1) * 2, reviews.length)}`}
+                    className={`reviews__dot ${idx === activePage ? 'reviews__dot--active' : ''}`}
+                    onClick={() => goToPage(idx, true)}
+                  >
+                    <span className="reviews__dot-pill" aria-hidden="true" />
+                  </button>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                className="reviews__arrow"
+                aria-label="Next testimonials"
+                onClick={() => goToPage((activePage + 1) % pageCount, true)}
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+                  <path d="M9 18l6-6-6-6" />
+                </svg>
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </section>
   )

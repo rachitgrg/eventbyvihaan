@@ -76,7 +76,7 @@
   font-family: var(--font-heading);
   font-weight: 300;
   font-size: var(--step-5);
-  line-height: 1.05;
+  line-height: 1.14;
 }
 
 .hero__line {
@@ -85,7 +85,11 @@
 
 .hero__line--italic {
   font-style: italic;
+  font-weight: 400;
   background-image: var(--foil-on-dark);
+  padding: 0.2em 0.14em;
+  margin: -0.2em -0.14em;
+  -webkit-text-fill-color: transparent;
 }
 
 .hero__ornament {
