@@ -1,4 +1,5 @@
 import { Analytics } from '@vercel/analytics/react'
+import Loader from './components/Loader'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import About from './components/About'
@@ -17,6 +18,7 @@ export default function App() {
 
   return (
     <>
+      <Loader />
       <a href="#main" className="skip-link">Skip to content</a>
       <Navbar />
       <main id="main" tabIndex={-1}>

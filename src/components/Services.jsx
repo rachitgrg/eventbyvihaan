@@ -30,6 +30,7 @@ export default function Services() {
                 sizes="(min-width: 960px) 310px, (min-width: 640px) 31vw, 47vw"
                 alt={service.alt}
                 label={service.title}
+                eager
               >
                 <div className="services__label">
                   <p className="services__subtitle">{service.subtitle}</p>

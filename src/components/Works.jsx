@@ -17,6 +17,7 @@ function Group({ clone = false }) {
             alt={clone ? '' : item.alt}
             label={item.alt}
             focusable={!clone}
+            eager
           />
         </li>
       ))}

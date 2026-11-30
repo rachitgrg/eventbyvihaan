@@ -6,12 +6,13 @@ import { imageUrl as url, media } from '../lib/media'
  * (from the original) so the browser reserves space and nothing shifts.
  * Full URLs (admin uploads) render as a plain lazy <img>.
  */
-export default function Picture({ name, alt, sizes = '100vw', className, priority = false }) {
+export default function Picture({ name, alt, sizes = '100vw', className, priority = false, eager = false }) {
   const meta = media[name]
+  const loading = priority || eager ? 'eager' : 'lazy'
   if (!meta) {
     // Uploaded via the admin (Supabase Storage URL) — no responsive sizes available.
     if (/^(https:\/\/|\/)/.test(name)) {
-      return <img className={className} src={name} alt={alt} loading={priority ? 'eager' : 'lazy'} decoding="async" />
+      return <img className={className} src={name} alt={alt} loading={loading} decoding="async" />
     }
     return null
   }
@@ -28,7 +29,7 @@ export default function Picture({ name, alt, sizes = '100vw', className, priorit
         height={meta.height}
         alt={alt}
         sizes={sizes}
-        loading={priority ? 'eager' : 'lazy'}
+        loading={loading}
         fetchPriority={priority ? 'high' : undefined}
         decoding={priority ? 'sync' : 'async'}
       />
